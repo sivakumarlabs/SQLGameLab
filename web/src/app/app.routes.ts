@@ -10,11 +10,20 @@ export const routes: Routes = [
   },
   {
     path: 'play',
-    title: 'Story mode',
-    loadComponent: comingSoon,
+    title: 'The Dark Lighthouse: learn SQL in a story',
+    loadComponent: () => import('./pages/play/chapter-map').then((m) => m.ChapterMap),
     data: {
-      heading: 'Story mode',
-      description: 'Learn SQL through a detective story. Each chapter unlocks a new SQL concept.',
+      description:
+        'Learn SELECT, WHERE, ORDER BY and more by solving a harbor mystery on real PostgreSQL in your browser.',
+    },
+  },
+  {
+    path: 'play/:levelId',
+    title: 'Story level',
+    loadComponent: () => import('./pages/play/level-page').then((m) => m.LevelPage),
+    data: {
+      description:
+        'A SQL puzzle from The Dark Lighthouse. Write a query and see which rows are right.',
     },
   },
   {

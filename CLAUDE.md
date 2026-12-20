@@ -14,6 +14,16 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 - `npm start`, `npm test`, `npm run lint`, `npm run build`
 - `npm run ci` runs everything CI runs. Run it before pushing.
 
+## How the SQL engine works
+
+- PGlite runs in a Web Worker (`core/sql/sql.worker.ts`); its wasm and data files are copied to
+  `/pglite/` by `angular.json` assets. `SqlEngine` is the only way the UI talks to it.
+- Learner SQL runs inside a transaction that is always rolled back, so level data never changes.
+- A level's expected result comes from running its `solutionSql`; `checkAnswer` compares rows
+  (ignores column names, respects order only when `ordered: true`).
+- Story content is typed TypeScript in `src/app/content/`. `chapter-1.spec.ts` runs every
+  solution on real PostgreSQL; add new chapters to that test.
+
 ## Conventions
 
 - Standalone components only, no NgModules. Use signals and `input()`/`output()`.
