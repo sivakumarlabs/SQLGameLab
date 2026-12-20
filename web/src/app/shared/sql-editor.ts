@@ -61,6 +61,8 @@ export class SqlEditor implements OnDestroy {
   readonly schema = input<SchemaMap>({});
   readonly error = input<SqlError | null>(null);
   readonly label = input('SQL editor');
+  /** Show text without letting the learner change it. */
+  readonly readOnly = input(false);
 
   readonly valueChange = output<string>();
   /** Ctrl+Enter or Cmd+Enter. */
@@ -146,6 +148,7 @@ export class SqlEditor implements OnDestroy {
           theme,
           placeholder('Write a query, then press Ctrl+Enter'),
           EditorView.contentAttributes.of({ 'aria-label': this.label() }),
+          EditorState.readOnly.of(this.readOnly()),
           EditorView.updateListener.of((u) => {
             if (u.docChanged) this.valueChange.emit(u.state.doc.toString());
           }),

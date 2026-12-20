@@ -31,7 +31,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: 'playground',
     label: 'Playground',
     blurb: 'Design tables, draw relationships, query your own schema.',
-    ready: false,
+    ready: true,
   },
   {
     path: 'daily',

@@ -22,15 +22,21 @@ export async function resetDatabase(db: Db, seedSql: string): Promise<void> {
 }
 
 /**
- * Runs learner SQL inside a transaction that is always rolled back, so the level's data never
- * changes between attempts. Returns the last statement's result.
+ * Runs learner SQL and returns the last statement's result. By default it runs inside a
+ * transaction that is always rolled back, so a level's data never changes between attempts.
+ * With `persist`, changes are kept (used by the schema playground).
  */
-export async function runQuery(db: Db, sql: string, maxRows = MAX_ROWS): Promise<RunOutcome> {
+export async function runQuery(
+  db: Db,
+  sql: string,
+  maxRows = MAX_ROWS,
+  persist = false,
+): Promise<RunOutcome> {
   if (!sql.trim()) {
     return { ok: false, error: { message: 'Write a query first, then run it.' } };
   }
   const started = performance.now();
-  await db.exec('BEGIN');
+  if (!persist) await db.exec('BEGIN');
   try {
     const results = await db.exec(sql, { rowMode: 'array' });
     const durationMs = Math.round(performance.now() - started);
@@ -54,7 +60,7 @@ export async function runQuery(db: Db, sql: string, maxRows = MAX_ROWS): Promise
   } catch (err) {
     return { ok: false, error: toSqlError(err) };
   } finally {
-    await db.exec('ROLLBACK');
+    if (!persist) await db.exec('ROLLBACK');
   }
 }
 
