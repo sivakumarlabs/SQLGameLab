@@ -27,7 +27,11 @@ addEventListener('message', async ({ data }: MessageEvent<WorkerRequest>) => {
       await resetDatabase(db, data.seedSql);
       reply({ id: data.id, type: 'done' });
     } else {
-      reply({ id: data.id, type: 'result', outcome: await runQuery(db, data.sql) });
+      reply({
+        id: data.id,
+        type: 'result',
+        outcome: await runQuery(db, data.sql, undefined, data.persist),
+      });
     }
   } catch (err) {
     reply({ id: data.id, type: 'failed', error: toSqlError(err) });

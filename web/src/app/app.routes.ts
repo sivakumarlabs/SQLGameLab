@@ -49,9 +49,8 @@ export const routes: Routes = [
   {
     path: 'playground',
     title: 'Schema playground',
-    loadComponent: comingSoon,
+    loadComponent: () => import('./pages/playground/playground-page').then((m) => m.PlaygroundPage),
     data: {
-      heading: 'Schema playground',
       description:
         'Design PostgreSQL tables, draw relationships on an ER diagram and query your own schema in the browser.',
     },

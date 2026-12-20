@@ -44,9 +44,13 @@ export class SqlEngine implements OnDestroy {
     return { ok: true };
   }
 
-  /** Runs learner SQL. Changes are rolled back after each run. */
-  async run(sql: string): Promise<RunOutcome> {
-    const res = await this.send({ type: 'run', sql });
+  /**
+   * Runs learner SQL. Changes are rolled back after each run unless `persist` is set; a persisted
+   * change makes the next `load` reload its seed.
+   */
+  async run(sql: string, persist = false): Promise<RunOutcome> {
+    if (persist) this.loadedSeed = null;
+    const res = await this.send({ type: 'run', sql, persist });
     if (res.type === 'result') return res.outcome;
     if (res.type === 'failed') return { ok: false, error: res.error };
     return { ok: false, error: { message: 'Unexpected reply from the SQL engine.' } };

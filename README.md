@@ -3,8 +3,8 @@
 **Learn SQL by playing.** Story games, practice drills, quizzes and a schema playground on real
 PostgreSQL, running entirely in your browser. Free, open source, no sign-up.
 
-> Status: early development. Chapter 1 of the story (10 levels) is playable. Practice, quizzes and
-> the schema playground are next. See the [roadmap](#roadmap).
+> Status: early development. Chapter 1 of the story (10 levels) and the schema playground are
+> ready. Practice and quizzes are next. See the [roadmap](#roadmap).
 
 ## Why SQLGameLab
 
@@ -58,6 +58,7 @@ web/                 Angular app
   src/app/content/   Story chapters: seed SQL and levels (original content)
   src/app/core/sql/  PGlite worker, SQL engine service, query runner
   src/app/core/levels/ Answer checker, level types, local progress
+  src/app/core/playground/ Schema model, DDL generator, sample data, templates
   src/app/shared/    SQL editor, result table, schema browser
   src/app/layout/    Header and footer
   src/app/pages/     One folder per route
@@ -80,7 +81,7 @@ Work on `feature/<name>` branches and open pull requests into `develop`.
 2. SQL engine: PGlite in a Web Worker, SQL editor, results grid (done)
 3. Level engine: answer checker with row diff, hints, local progress (done)
 4. Story chapter 1: 10 levels done; chapter 2 (JOINs) next
-5. Schema playground: table editor, ER canvas, live DDL
+5. Schema playground: table editor, ER canvas, relationships, live DDL, query your schema, share links (done)
 6. Practice drills and quizzes
 7. Visual execution, daily challenge, free static deploy
 8. Phase 2: .NET API, PostgreSQL, optional free accounts

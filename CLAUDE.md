@@ -24,6 +24,13 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 - Story content is typed TypeScript in `src/app/content/`. `chapter-1.spec.ts` runs every
   solution on real PostgreSQL; add new chapters to that test.
 
+## Schema playground
+
+- `core/playground/` holds pure functions (model, `generateDdl`, `addRelationship`,
+  `generateSampleInserts`, templates) plus `PlaygroundStore` (signals, undo, autosave, share
+  link in the URL hash). `playground.spec.ts` loads every template into real PostgreSQL.
+- Playground queries run with `persist: true`, so inserts stay until the design changes.
+
 ## Conventions
 
 - Standalone components only, no NgModules. Use signals and `input()`/`output()`.
