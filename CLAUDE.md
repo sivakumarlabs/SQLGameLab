@@ -5,7 +5,7 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 
 ## Stack and layout
 
-- `web/`: Angular 22, standalone components, signals, Tailwind CSS 4, Vitest. Node 22.22+.
+- `web/`: Angular 22, standalone components, signals, Tailwind CSS 4, Vitest. Node 26.
 - `api/`: ASP.NET Core + EF Core + PostgreSQL. Phase 2, not started.
 - Phase 1 is browser-only: no server, progress in IndexedDB or local storage.
 
