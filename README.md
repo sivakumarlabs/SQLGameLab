@@ -34,7 +34,7 @@ otherwise.
 
 ## Getting started
 
-Requires Node.js 22.22+ (see `.nvmrc`).
+Requires Node.js 26 (see `.nvmrc`).
 
 ```bash
 cd web
