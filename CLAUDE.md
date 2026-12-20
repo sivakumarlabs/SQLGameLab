@@ -1,0 +1,34 @@
+# SQLGameLab: notes for Claude
+
+A free, open-source web app that teaches SQL through story games, drills, quizzes and a schema
+playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
+
+## Stack and layout
+
+- `web/`: Angular 22, standalone components, signals, Tailwind CSS 4, Vitest. Node 22.22+.
+- `api/`: ASP.NET Core + EF Core + PostgreSQL. Phase 2, not started.
+- Phase 1 is browser-only: no server, progress in IndexedDB or local storage.
+
+## Commands (run in `web/`)
+
+- `npm start`, `npm test`, `npm run lint`, `npm run build`
+- `npm run ci` runs everything CI runs. Run it before pushing.
+
+## Conventions
+
+- Standalone components only, no NgModules. Use signals and `input()`/`output()`.
+- Inline templates for small components; move to `.html` when a template passes about 80 lines.
+- One folder per route under `src/app/pages/`. Shared logic in `src/app/core/`.
+- Every route sets `title` and `data.description` for SEO.
+- Tailwind utility classes; brand colours are defined in `src/styles.css` under `@theme`.
+- Accessibility: semantic elements, labels, keyboard support. ESLint template accessibility rules
+  must pass.
+
+## Hard rules
+
+- **Dependencies must be free with permissive licenses** (MIT, Apache-2.0, BSD, ISC, PostgreSQL,
+  0BSD). Never add AutoMapper 15+, MediatR 13+, FluentAssertions 8+, AG Grid Enterprise, GoJS,
+  JointJS+, Kendo or Highcharts. `npm run license:check` must pass.
+- **No AI features** in the product for now.
+- **Original content only**: no names, characters or themes from existing games.
+- Git flow: `feature/*` -> `develop` -> `staging` -> `main`. Open PRs into `develop`.
