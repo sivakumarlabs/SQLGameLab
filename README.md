@@ -34,7 +34,7 @@ otherwise.
 
 ## Getting started
 
-Requires Node.js 26 (see `.nvmrc`).
+Requires Node.js 26 (see `web/.nvmrc`).
 
 ```bash
 cd web
@@ -67,13 +67,14 @@ api/                 .NET API (phase 2, not started)
 
 ## Branches
 
-| Branch | Purpose |
-| --- | --- |
-| `main` | Released code |
-| `staging` | Release candidate for testing |
-| `develop` | Integration branch; feature branches merge here |
+| Branch | Purpose | Deploys to |
+| --- | --- | --- |
+| `main` | Released code | sqlgamelab.com |
+| `staging` | Release candidate for testing | staging.sqlgamelab.com |
+| `develop` | Integration branch; feature branches merge here | Not deployed |
 
 Work on `feature/<name>` branches and open pull requests into `develop`.
+Hosting setup and the release steps are in [docs/hosting.md](docs/hosting.md).
 
 ## Roadmap
 
