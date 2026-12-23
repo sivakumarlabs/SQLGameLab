@@ -1,0 +1,106 @@
+@if (quiz(); as quiz) {
+  <div class="mx-auto max-w-3xl px-4 py-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-ink-500">
+      <a routerLink="/quiz" class="font-bold hover:text-ink-900">Quizzes</a>
+      <span aria-hidden="true"> / </span>
+      <span>{{ quiz.title }}</span>
+    </nav>
+
+    @if (question(); as q) {
+      <ol class="mt-4 flex gap-1.5" aria-hidden="true">
+        @for (item of quiz.questions; track item.id; let i = $index) {
+          <li
+            class="h-2 flex-1 rounded-full"
+            [class]="
+              results()[i] === true
+                ? 'bg-highlight'
+                : results()[i] === false
+                  ? 'bg-redpen'
+                  : i === at()
+                    ? 'bg-cobalt'
+                    : 'bg-ink-100'
+            "
+          ></li>
+        }
+      </ol>
+      <p class="mt-5 text-ink-500">Question {{ at() + 1 }} of {{ quiz.questions.length }}</p>
+      <h1
+        #heading
+        tabindex="-1"
+        class="mt-1 text-2xl font-extrabold leading-snug focus:outline-none"
+      >
+        {{ q.prompt }}
+      </h1>
+
+      <app-question-card class="mt-5 block" [question]="q" (answered)="answer($event)" />
+
+      <div aria-live="polite" class="mt-6">
+        @if (answered()) {
+          @let right = results()[at()];
+          <div
+            class="rounded-xl p-5"
+            [class]="right ? 'bg-highlight' : 'border-l-4 border-redpen bg-white'"
+          >
+            <p class="font-display text-xl font-extrabold">{{ right ? 'Right.' : 'Not quite.' }}</p>
+            <p class="mt-1 leading-relaxed">{{ q.explanation }}</p>
+            <button
+              #nextButton
+              type="button"
+              class="btn mt-4 bg-ink-900 text-white hover:bg-ink-800"
+              (click)="next()"
+            >
+              {{ at() + 1 === quiz.questions.length ? 'See your score' : 'Next question' }}
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
+      <h1 #heading tabindex="-1" class="mt-6 text-4xl font-extrabold focus:outline-none">
+        You got {{ correct() }} of {{ quiz.questions.length }}
+      </h1>
+      <p class="mt-2 text-lg text-ink-700">
+        {{
+          correct() === quiz.questions.length
+            ? 'A clean sheet.'
+            : 'The ones you missed are explained below.'
+        }}
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        @if (nextQuiz(); as nxt) {
+          <a [routerLink]="['/quiz', nxt.id]" class="btn bg-cobalt text-white hover:bg-cobalt-dark"
+            >Next quiz: {{ nxt.title }}</a
+          >
+        } @else {
+          <a routerLink="/quiz" class="btn bg-cobalt text-white hover:bg-cobalt-dark"
+            >All quizzes</a
+          >
+        }
+        <button type="button" class="btn text-ink-700 hover:bg-ink-50" (click)="restart()">
+          Play again
+        </button>
+      </div>
+
+      <ol class="mt-8 divide-y divide-ink-100 border-y border-ink-100">
+        @for (item of quiz.questions; track item.id; let i = $index) {
+          <li class="flex gap-4 py-4">
+            <span
+              class="grid h-7 w-7 shrink-0 place-items-center rounded-md font-bold"
+              [class]="results()[i] ? 'bg-highlight' : 'border-2 border-redpen text-redpen'"
+            >
+              <span aria-hidden="true">{{ results()[i] ? '✓' : '✕' }}</span>
+              <span class="sr-only">{{ results()[i] ? 'Right' : 'Missed' }}</span>
+            </span>
+            <div>
+              <p class="font-bold">{{ item.prompt }}</p>
+              @if (!results()[i]) {
+                <p class="mt-1 text-ink-700">{{ item.explanation }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  </div>
+} @else {
+  <app-page-missing heading="That quiz does not exist" link="/quiz" linkText="See all quizzes" />
+}

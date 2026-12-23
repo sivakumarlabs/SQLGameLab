@@ -18,11 +18,21 @@ import { TextPage } from '../../shared/text-page';
           adds a single SQL idea.
         </li>
         <li>
+          <a routerLink="/practice">Practice.</a> Short drills by topic, from SELECT to window
+          functions.
+        </li>
+        <li>
+          <a routerLink="/quiz">Take a quiz.</a> Predict the output, spot the bug or put the clauses
+          in order.
+        </li>
+        <li>
+          <a routerLink="/daily">Solve the daily puzzle.</a> One a day, the same for everyone.
+        </li>
+        <li>
           <a routerLink="/playground">Use the playground.</a> Design tables, connect them on a
           diagram and query your own schema.
         </li>
       </ul>
-      <p>Practice drills, quizzes and a daily challenge are planned.</p>
 
       <h2>What makes it different</h2>
       <ul>

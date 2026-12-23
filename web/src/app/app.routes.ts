@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
 
-const comingSoon = () => import('./pages/coming-soon/coming-soon').then((m) => m.ComingSoon);
-
 export const routes: Routes = [
   {
     path: '',
@@ -29,21 +27,35 @@ export const routes: Routes = [
   {
     path: 'practice',
     title: 'SQL practice drills',
-    loadComponent: comingSoon,
+    loadComponent: () => import('./pages/practice/practice-list').then((m) => m.PracticeList),
     data: {
-      heading: 'Practice drills',
       description:
-        'Free SQL practice exercises by topic, with row-by-row feedback on every answer.',
+        'Free SQL practice exercises by topic, from SELECT to window functions, with row-by-row feedback on every answer.',
+    },
+  },
+  {
+    path: 'practice/:drillId',
+    title: 'Practice drill',
+    loadComponent: () => import('./pages/practice/drill-page').then((m) => m.DrillPage),
+    data: {
+      description: 'A short SQL exercise on real PostgreSQL. See which rows are right.',
     },
   },
   {
     path: 'quiz',
-    title: 'SQL quiz',
-    loadComponent: comingSoon,
+    title: 'SQL quizzes',
+    loadComponent: () => import('./pages/quiz/quiz-list').then((m) => m.QuizList),
     data: {
-      heading: 'Quizzes',
       description:
-        'Test your SQL with predict-the-output, spot-the-bug and multiple-choice questions.',
+        'Test your SQL with predict-the-output, spot-the-bug, order-the-clauses and multiple-choice questions.',
+    },
+  },
+  {
+    path: 'quiz/:quizId',
+    title: 'SQL quiz',
+    loadComponent: () => import('./pages/quiz/quiz-page').then((m) => m.QuizPage),
+    data: {
+      description: 'Eight quick SQL questions, each with an explanation.',
     },
   },
   {
@@ -58,10 +70,9 @@ export const routes: Routes = [
   {
     path: 'daily',
     title: 'Daily SQL challenge',
-    loadComponent: comingSoon,
+    loadComponent: () => import('./pages/daily/daily-page').then((m) => m.DailyPage),
     data: {
-      heading: 'Daily challenge',
-      description: 'A new SQL puzzle every day. Solve it and share your result.',
+      description: 'One SQL puzzle a day, the same for everyone. Solve it and share your result.',
     },
   },
   {

@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 export interface LevelProgress {
   solved: boolean;
@@ -14,8 +14,6 @@ const STORAGE_KEY = 'sqlgamelab.progress.v1';
 @Injectable({ providedIn: 'root' })
 export class Progress {
   private readonly state = signal<Record<string, LevelProgress>>(this.read());
-
-  readonly solvedCount = computed(() => Object.values(this.state()).filter((p) => p.solved).length);
 
   get(levelId: string): LevelProgress {
     return this.state()[levelId] ?? { solved: false, attempts: 0, hintsUsed: 0 };
