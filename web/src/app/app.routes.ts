@@ -119,8 +119,16 @@ export const routes: Routes = [
     },
   },
   {
+    // The build saves this page as 404.html, which hosting serves for unknown addresses.
+    path: 'not-found',
+    title: 'Page not found',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+    data: { noindex: true },
+  },
+  {
     path: '**',
     title: 'Page not found',
+    data: { noindex: true },
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
   },
 ];

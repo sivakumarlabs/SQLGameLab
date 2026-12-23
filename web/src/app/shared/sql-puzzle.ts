@@ -1,7 +1,7 @@
 import {
   Component,
+  afterRenderEffect,
   computed,
-  effect,
   inject,
   input,
   output,
@@ -59,7 +59,8 @@ export class SqlPuzzle {
   private expected: QueryResult | null = null;
 
   constructor() {
-    effect(() => {
+    // Browser only: PostgreSQL must not start while pages are saved as HTML.
+    afterRenderEffect(() => {
       const puzzle = this.puzzle();
       const seedSql = this.seedSql();
       untracked(() => this.prepare(puzzle, seedSql));

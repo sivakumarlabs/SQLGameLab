@@ -10,11 +10,10 @@ import {
   linkedSignal,
   viewChild,
 } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { QUIZZES, findQuiz } from '../../content/quizzes';
 import { QuizScores } from '../../core/quiz/quiz-scores';
-import { SITE_NAME } from '../../core/seo-title-strategy';
+import { PageMeta, SITE_NAME } from '../../core/page-meta';
 import { PageMissing } from '../../shared/page-missing';
 import { QuestionCard } from './question-card';
 
@@ -51,10 +50,14 @@ export class QuizPage {
   });
 
   constructor() {
-    const title = inject(Title);
+    const meta = inject(PageMeta);
     effect(() => {
       const quiz = this.quiz();
-      if (quiz) title.setTitle(`${quiz.title}: SQL quiz | ${SITE_NAME}`);
+      if (!quiz) return;
+      meta.describe(
+        `${quiz.title}: SQL quiz | ${SITE_NAME}`,
+        `${quiz.about} ${quiz.questions.length} quick SQL questions, each with an explanation.`,
+      );
     });
   }
 

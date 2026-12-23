@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { PlaygroundStore } from '../../core/playground/playground-store';
 import { TEMPLATES } from '../../core/playground/templates';
@@ -20,6 +21,7 @@ type Tab = 'design' | 'sql' | 'query';
 export class PlaygroundPage implements OnInit {
   protected readonly store = inject(PlaygroundStore);
   private readonly engine = inject(SqlEngine);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly templates = TEMPLATES;
   protected readonly tab = signal<Tab>('design');
@@ -34,7 +36,7 @@ export class PlaygroundPage implements OnInit {
   private applied: string | null = null;
 
   ngOnInit(): void {
-    if (this.store.loadFromHash(location.hash)) {
+    if (this.store.loadFromHash(this.document.location.hash)) {
       this.flash('Loaded the shared schema. Your previous design is one Undo away.');
       history.replaceState(null, '', location.pathname);
     }
