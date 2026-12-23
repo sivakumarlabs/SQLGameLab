@@ -31,6 +31,13 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
   link in the URL hash). `playground.spec.ts` loads every template into real PostgreSQL.
 - Playground queries run with `persist: true`, so inserts stay until the design changes.
 
+## Hosting
+
+- Cloudflare Workers static assets, configured in `web/wrangler.jsonc`; headers in
+  `web/public/_headers`. `staging` and `main` deploy on push. Details: `docs/hosting.md`.
+- Static files only: never add a Worker script, storage binding or paid Cloudflare feature
+  without Siva's approval. Every built file must stay under 25 MiB.
+
 ## Conventions
 
 - Standalone components only, no NgModules. Use signals and `input()`/`output()`.

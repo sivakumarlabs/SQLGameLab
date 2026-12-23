@@ -8,6 +8,9 @@
 
 # Node
 /node_modules
+
+# Cloudflare
+/.wrangler
 npm-debug.log
 yarn-error.log
 
