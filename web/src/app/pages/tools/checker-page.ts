@@ -1,6 +1,6 @@
 import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { SQL_FORMATTER, SQL_SYNTAX_CHECKER } from '../../content/tools';
+import { POSTGRESQL_EDITOR, SQL_FORMATTER, SQL_SYNTAX_CHECKER, Tool } from '../../content/tools';
 import {
   PgParser,
   SyntaxChecker,
@@ -25,8 +25,19 @@ ORDER BY price DESC;`;
       <div class="flex min-h-11 items-center justify-between gap-3">
         <h2 class="text-xl font-extrabold">Your SQL</h2>
         <div class="flex gap-5">
-          <button type="button" class="font-bold text-cobalt hover:underline" (click)="format()">
-            Format this SQL
+          <button
+            type="button"
+            class="font-bold text-cobalt hover:underline"
+            (click)="sendTo(editor)"
+          >
+            Run it
+          </button>
+          <button
+            type="button"
+            class="font-bold text-cobalt hover:underline"
+            (click)="sendTo(formatter)"
+          >
+            Format it
           </button>
           <button type="button" class="font-bold text-cobalt hover:underline" (click)="sql.set('')">
             Clear
@@ -83,6 +94,8 @@ export class CheckerPage {
   private readonly router = inject(Router);
 
   protected readonly tool = SQL_SYNTAX_CHECKER;
+  protected readonly formatter = SQL_FORMATTER;
+  protected readonly editor = POSTGRESQL_EDITOR;
   protected readonly sql = signal(this.draft.take() ?? EXAMPLE);
   private readonly parser = signal<PgParser | null>(null);
   private readonly loadFailed = signal(false);
@@ -115,8 +128,8 @@ export class CheckerPage {
     });
   }
 
-  protected format(): void {
+  protected sendTo(tool: Tool): void {
     this.draft.put(this.sql());
-    void this.router.navigate(['/tools', SQL_FORMATTER.slug]);
+    void this.router.navigate(['/tools', tool.slug]);
   }
 }

@@ -5,7 +5,7 @@ import { TEMPLATES } from '../../core/playground/templates';
 import { readSchema, toSchemaMap } from '../../core/sql/schema';
 import { SqlEngine } from '../../core/sql/sql-engine';
 import type { QueryResult, SqlError } from '../../core/sql/sql-types';
-import { ResultTable } from '../../shared/result-table';
+import { RunOutput } from '../../shared/run-output';
 import { SchemaMap, SqlEditor } from '../../shared/sql-editor';
 import { ConnectForm } from './connect-form';
 import { ErCanvas } from './er-canvas';
@@ -15,7 +15,7 @@ type Tab = 'design' | 'sql' | 'query';
 
 @Component({
   selector: 'app-playground-page',
-  imports: [ErCanvas, TableEditor, ConnectForm, SqlEditor, ResultTable],
+  imports: [ErCanvas, TableEditor, ConnectForm, SqlEditor, RunOutput],
   templateUrl: './playground-page.html',
 })
 export class PlaygroundPage implements OnInit {

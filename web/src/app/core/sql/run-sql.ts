@@ -14,9 +14,25 @@ export const pgliteParsers: NonNullable<PGliteOptions['parsers']> = Object.fromE
 
 type Db = Pick<PGlite, 'exec'>;
 
+const DROP_EVERY_SCHEMA = `
+DO $$
+DECLARE name text;
+BEGIN
+  FOR name IN
+    SELECT nspname FROM pg_namespace
+    WHERE nspname NOT LIKE 'pg\\_%' AND nspname <> 'information_schema'
+  LOOP
+    EXECUTE format('DROP SCHEMA %I CASCADE', name);
+  END LOOP;
+END $$;
+CREATE SCHEMA public;`;
+
 /** Drops everything the learner or a previous level created, then loads a level's seed SQL. */
 export async function resetDatabase(db: Db, seedSql: string): Promise<void> {
-  await db.exec('DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;');
+  // A transaction, role or setting left behind by earlier SQL would otherwise break the reload.
+  await db.exec('ROLLBACK');
+  await db.exec('DISCARD ALL');
+  await db.exec(DROP_EVERY_SCHEMA);
   if (seedSql.trim()) {
     await db.exec(seedSql);
   }

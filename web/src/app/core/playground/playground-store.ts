@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { decodeShareText, encodeShareText } from '../share-text';
 import { generateDdl } from './generate-ddl';
 import { addRelationship, removeColumn, removeRelation, removeTable } from './relationships';
 import { generateSampleInserts } from './sample-data';
@@ -225,14 +226,9 @@ function freeSpot(model: SchemaModel): { x: number; y: number } {
 }
 
 function encode(model: SchemaModel): string {
-  const bytes = new TextEncoder().encode(JSON.stringify(model));
-  let bin = '';
-  bytes.forEach((b) => (bin += String.fromCharCode(b)));
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return encodeShareText(JSON.stringify(model));
 }
 
 function decode(text: string): SchemaModel {
-  const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
-  const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
-  return JSON.parse(new TextDecoder().decode(bytes)) as SchemaModel;
+  return JSON.parse(decodeShareText(text)) as SchemaModel;
 }

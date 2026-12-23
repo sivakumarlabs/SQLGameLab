@@ -3,6 +3,7 @@ import {
   CSV_TO_SQL,
   JSON_TO_SQL,
   LIST_TO_IN,
+  POSTGRESQL_EDITOR,
   SQL_FORMATTER,
   SQL_MINIFIER,
   SQL_SYNTAX_CHECKER,
@@ -89,8 +90,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tools/tool-list').then((m) => m.ToolList),
     data: {
       description:
-        'Free online SQL tools: format SQL, check PostgreSQL syntax and convert CSV or JSON. They run in your browser, so nothing is uploaded.',
+        'Free online SQL tools: run PostgreSQL, format SQL, check PostgreSQL syntax and convert CSV or JSON. They run in your browser, so nothing is uploaded.',
     },
+  },
+  {
+    path: `tools/${POSTGRESQL_EDITOR.slug}`,
+    title: POSTGRESQL_EDITOR.title,
+    loadComponent: () => import('./pages/tools/editor-page').then((m) => m.EditorPage),
+    data: { description: POSTGRESQL_EDITOR.description },
   },
   {
     path: `tools/${SQL_FORMATTER.slug}`,
