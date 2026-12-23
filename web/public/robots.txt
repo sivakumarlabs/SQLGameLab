@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://sqlgamelab.com/sitemap.xml

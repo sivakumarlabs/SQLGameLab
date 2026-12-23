@@ -47,6 +47,11 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 
 - Cloudflare Workers static assets, configured in `web/wrangler.jsonc`; headers in
   `web/public/_headers`. `staging` and `main` deploy on push. Details: `docs/hosting.md`.
+- `npm run build` saves every page as HTML (`outputMode: static`), then
+  `scripts/finish-static-site.mjs` adds `404.html` and `sitemap.xml`. Unknown addresses return a
+  real 404, so a new route with a parameter must list its values in `app/app.routes.server.ts`.
+- Pages are first drawn in Node at build time, then hydrated. Use `afterNextRender` or
+  `afterRenderEffect` for anything that needs a browser (workers, storage, today's date).
 - Static files only: never add a Worker script, storage binding or paid Cloudflare feature
   without Siva's approval. Every built file must stay under 25 MiB.
 
@@ -55,7 +60,8 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 - Standalone components only, no NgModules. Use signals and `input()`/`output()`.
 - Inline templates for small components; move to `.html` when a template passes about 80 lines.
 - One folder per route under `src/app/pages/`. Shared logic in `src/app/core/`.
-- Every route sets `title` and `data.description` for SEO.
+- Every route sets `title` and `data.description` for SEO. Pages with a parameter also call
+  `PageMeta.describe` with text about the item.
 - Tailwind utility classes; brand colours are defined in `src/styles.css` under `@theme`.
 - Accessibility: semantic elements, labels, keyboard support. ESLint template accessibility rules
   must pass.
