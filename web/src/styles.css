@@ -1,0 +1,96 @@
+@import '@fontsource/bricolage-grotesque/600.css';
+@import '@fontsource/bricolage-grotesque/800.css';
+@import '@fontsource/atkinson-hyperlegible-next/400.css';
+@import '@fontsource/atkinson-hyperlegible-next/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import 'tailwindcss';
+
+/*
+ * SQLGameLab design tokens.
+ * Graph-paper white and navy ink, like a ledger. Highlighter yellow marks rows you got right,
+ * red pen marks rows that are wrong. Cobalt is for actions.
+ */
+@theme {
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --color-paper: #f5f7fb;
+  --color-grid: #dde4f0;
+  --color-ink-50: #eef1f8;
+  --color-ink-100: #e1e6f1;
+  --color-ink-200: #c9d1e3;
+  --color-ink-400: #8a94b2;
+  --color-ink-500: #636e90;
+  --color-ink-700: #333d62;
+  --color-ink-800: #232c4d;
+  --color-ink-900: #18213f;
+  --color-ink-950: #111833;
+  --color-cobalt: #2f4fd8;
+  --color-cobalt-dark: #2340b8;
+  --color-highlight: #ffe066;
+  --color-highlight-soft: #fff4c2;
+  --color-redpen: #c8323f;
+  --color-moss: #1f7a4d;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+}
+
+@utility graph-paper {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.625rem;
+  padding: 0.625rem 1.125rem;
+  font-weight: 700;
+  transition:
+    background-color 120ms,
+    transform 120ms;
+  &:active {
+    transform: translateY(1px);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

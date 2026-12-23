@@ -1,0 +1,31 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { App } from './app';
+import { NAV_ITEMS } from './core/nav-items';
+
+describe('App', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([])],
+    }).compileComponents();
+  });
+
+  it('renders the brand and every main nav link', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('header')?.textContent).toContain('SQLGameLab');
+    const links = Array.from(el.querySelectorAll('#main-menu a')).map((a) => a.textContent?.trim());
+    expect(links).toEqual(NAV_ITEMS.map((i) => i.label));
+  });
+
+  it('shows the open-source license in the footer', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('footer')?.textContent).toContain(
+      'AGPL-3.0',
+    );
+  });
+});
