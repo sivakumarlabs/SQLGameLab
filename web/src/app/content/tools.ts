@@ -123,14 +123,14 @@ export const CSV_TO_SQL: Tool = {
   name: 'CSV to SQL converter',
   blurb: 'Turn a CSV file or spreadsheet cells into CREATE TABLE and INSERT statements.',
   intro:
-    'Paste CSV or cells from a spreadsheet and get a table with the right column types. Then query it right here.',
+    'Paste CSV or cells from a spreadsheet and get a table with the right column types. Then query it in one click.',
   title: 'CSV to SQL converter: CREATE TABLE and INSERT',
   description:
     'Convert CSV or Excel cells to SQL online. Detects column types and writes CREATE TABLE and INSERT for PostgreSQL, MySQL, SQLite and SQL Server. Nothing is uploaded.',
   howTo: [
     'Paste CSV, paste cells copied from Excel or Google Sheets, or open a file.',
     'Check the table name, the database and the column types.',
-    'Copy or download the SQL, or run a query on your data at the bottom.',
+    'Copy or download the SQL, or press Query this data to run SQL on it.',
   ],
   questions: [
     {
@@ -139,7 +139,7 @@ export const CSV_TO_SQL: Tool = {
     },
     {
       q: 'Can I convert an Excel file?',
-      a: 'Copy the cells in Excel and paste them here, or save the sheet as CSV first. Opening .xlsx files directly is not supported.',
+      a: 'Yes. Copy the cells in Excel and paste them here, or open the .xlsx file in the Excel to SQL converter.',
     },
     {
       q: 'Why did a column become text?',
@@ -156,6 +156,86 @@ export const CSV_TO_SQL: Tool = {
   ],
 };
 
+export const EXCEL_TO_SQL: Tool = {
+  slug: 'excel-to-sql',
+  name: 'Excel to SQL converter',
+  blurb: 'Turn a sheet of an .xlsx file into CREATE TABLE and INSERT statements.',
+  intro:
+    'Open an Excel file, pick a sheet and get a table with the right column types. Real dates and numbers stay dates and numbers.',
+  title: 'Excel to SQL converter: XLSX to INSERT statements',
+  description:
+    'Convert an Excel .xlsx file to SQL online. Pick a sheet and get CREATE TABLE and INSERT for PostgreSQL, MySQL, SQLite and SQL Server. Your file is never uploaded.',
+  howTo: [
+    'Open an .xlsx file, or drop it on the page.',
+    'Pick the sheet, then check the table name, the database and the column types.',
+    'Copy or download the SQL, or press Query this data to run SQL on it.',
+  ],
+  questions: [
+    {
+      q: 'Is my workbook uploaded?',
+      a: 'No. It is read and converted inside your browser. Nothing is sent or saved.',
+    },
+    {
+      q: 'Which Excel files work?',
+      a: 'Files that end in .xlsx or .xlsm. Older .xls files and files with a password need to be saved again as a plain .xlsx first.',
+    },
+    {
+      q: 'What happens to formulas?',
+      a: 'You get the result Excel last saved, not the formula. A cell that shows an error such as #N/A becomes NULL.',
+    },
+    {
+      q: 'My sheet has a title above the table. What should I do?',
+      a: 'The first row that has anything in it is read as the column names, so delete the rows above your table first. Blank rows are skipped for you.',
+    },
+  ],
+  learn: [
+    { link: '/practice/p-filter-1', text: 'Practise choosing columns' },
+    { link: '/playground', text: 'Design tables in the playground' },
+  ],
+};
+
+export const QUERY_FILES: Tool = {
+  slug: 'query-csv-with-sql',
+  name: 'Query files with SQL',
+  blurb: 'Open CSV, Excel and JSON files as tables, join them and download the result.',
+  intro:
+    'Open CSV, Excel or JSON files and run SQL on them right away. Each file becomes a PostgreSQL table inside your browser.',
+  title: 'Query CSV, Excel and JSON files with SQL online',
+  description:
+    'Run SQL on CSV, Excel and JSON files in your browser. Join several files, use ready-made queries and download results as CSV, Excel or JSON. No upload or sign-up.',
+  howTo: [
+    'Open one or more files, or drop them on the page. Each file or Excel sheet becomes a table.',
+    'Pick a ready-made question, or write your own SQL and press Run.',
+    'Download the result as CSV, Excel or JSON.',
+  ],
+  questions: [
+    {
+      q: 'Are my files uploaded?',
+      a: 'No. They are read by your browser, and the database runs there too. Nothing is sent or saved, so your tables are gone when you close or reload the page.',
+    },
+    {
+      q: 'Can I join two files?',
+      a: 'Yes. Open both, and write a JOIN on the column they share. When the column names match up, a ready-made join is offered.',
+    },
+    {
+      q: 'How large can a file be?',
+      a: 'Up to 50 MB each. Files with hundreds of thousands of rows can take several seconds to open. How much fits in total depends on the memory of your device, and phones manage less.',
+    },
+    {
+      q: 'Which SQL can I use?',
+      a: 'Everything PostgreSQL has, including window functions and WITH queries. You can also change the data. Your file on disk stays as it was.',
+    },
+    {
+      q: 'Which files work?',
+      a: 'CSV and TSV, JSON lists, JSON Lines, and Excel files that end in .xlsx or .xlsm. Older .xls files need to be saved as .xlsx first.',
+    },
+  ],
+  learn: [
+    { link: '/play', text: 'Learn SQL in a story' },
+    { link: '/practice', text: 'Practise joins and grouping' },
+  ],
+};
+
 export const JSON_TO_SQL: Tool = {
   slug: 'json-to-sql',
   name: 'JSON to SQL converter',
@@ -168,7 +248,7 @@ export const JSON_TO_SQL: Tool = {
   howTo: [
     'Paste a JSON list of objects, or open a .json or .jsonl file.',
     'Check the table name, the database and the column types.',
-    'Copy or download the SQL, or run a query on your data at the bottom.',
+    'Copy or download the SQL, or press Query this data to run SQL on it.',
   ],
   questions: [
     {
@@ -264,10 +344,12 @@ export const POSTGRESQL_EDITOR: Tool = {
 };
 
 export const TOOLS: readonly Tool[] = [
+  QUERY_FILES,
   POSTGRESQL_EDITOR,
   SQL_FORMATTER,
   SQL_SYNTAX_CHECKER,
   CSV_TO_SQL,
+  EXCEL_TO_SQL,
   JSON_TO_SQL,
   LIST_TO_IN,
   SQL_MINIFIER,

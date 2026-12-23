@@ -13,6 +13,7 @@ export const pgliteParsers: NonNullable<PGliteOptions['parsers']> = Object.fromE
 );
 
 type Db = Pick<PGlite, 'exec'>;
+type ImportDb = Pick<PGlite, 'exec' | 'query'>;
 
 const DROP_EVERY_SCHEMA = `
 DO $$
@@ -35,6 +36,24 @@ export async function resetDatabase(db: Db, seedSql: string): Promise<void> {
   await db.exec(DROP_EVERY_SCHEMA);
   if (seedSql.trim()) {
     await db.exec(seedSql);
+  }
+}
+
+/** Creates a table and fills it from CSV rows. Leaves no table behind when a row is refused. */
+export async function importTable(
+  db: ImportDb,
+  table: string,
+  createSql: string,
+  rows: Blob,
+): Promise<void> {
+  // Ends a transaction the visitor left open. A failed one would refuse the new table.
+  await db.exec('COMMIT');
+  await db.exec(createSql);
+  try {
+    await db.query(`COPY ${table} FROM '/dev/blob' WITH (FORMAT csv)`, [], { blob: rows });
+  } catch (err) {
+    await db.exec(`DROP TABLE ${table}`);
+    throw err;
   }
 }
 
@@ -90,6 +109,7 @@ function toResult(
   const columns = r.fields.map((f) => f.name);
   const result: QueryResult = {
     columns,
+    typeIds: r.fields.map((f) => f.dataTypeID),
     rows: allRows.slice(0, maxRows).map((row) => row.map(toCell)),
     rowCount: allRows.length,
     truncated: allRows.length > maxRows,

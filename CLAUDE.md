@@ -48,8 +48,11 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 - `content/tools.ts` holds each tool's address and page text; `shared/tool-page.ts` is the layout.
   A new tool needs an entry there, a route, and a page in `pages/tools/`. Logic is in `core/tools/`.
 - Tools run fully in the browser. Never upload or save what a visitor pastes.
-- CSV to SQL and JSON to SQL share `pages/tools/table-converter.ts`: `read-csv.ts` and
-  `read-json.ts` make a data table, `table-to-sql.ts` writes it for each database.
+- The CSV, Excel and JSON converters share `pages/tools/table-converter.ts`: `read-csv.ts`,
+  `read-excel.ts` and `read-json.ts` make a data table, `table-to-sql.ts` writes it for each database.
+- The query page (`pages/tools/query-page.ts`) loads files with COPY through
+  `SqlEngine.importTable()`. It keeps up to a million result rows for downloads and shows 500.
+  `describe-table.ts` writes the ready-made questions from the columns, with no AI.
 - The online editor (`pages/tools/editor-page.ts`) keeps changes between runs. Its Stop button calls
   `SqlEngine.stop()`, which restarts PostgreSQL. Database ids in `content/editor-databases.ts` are
   in share links: never change them.

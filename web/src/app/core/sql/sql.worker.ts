@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { PGlite } from '@electric-sql/pglite';
-import { pgliteParsers, resetDatabase, runQuery, toSqlError } from './run-sql';
+import { importTable, pgliteParsers, resetDatabase, runQuery, toSqlError } from './run-sql';
 import type { WorkerRequest, WorkerResponse } from './worker-protocol';
 
 let dbPromise: Promise<PGlite> | null = null;
@@ -26,11 +26,14 @@ addEventListener('message', async ({ data }: MessageEvent<WorkerRequest>) => {
     if (data.type === 'reset') {
       await resetDatabase(db, data.seedSql);
       reply({ id: data.id, type: 'done' });
+    } else if (data.type === 'import') {
+      await importTable(db, data.table, data.createSql, data.rows);
+      reply({ id: data.id, type: 'done' });
     } else {
       reply({
         id: data.id,
         type: 'result',
-        outcome: await runQuery(db, data.sql, undefined, data.persist),
+        outcome: await runQuery(db, data.sql, data.maxRows, data.persist),
       });
     }
   } catch (err) {

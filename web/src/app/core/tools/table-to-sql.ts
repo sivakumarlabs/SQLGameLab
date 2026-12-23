@@ -22,18 +22,29 @@ const ROWS_PER_INSERT = 500;
 /** Longer text gets an unlimited type, which cannot be a key in MySQL or SQL Server. */
 const MAX_KEY_LENGTH = 255;
 
+export function createTableSql(
+  columns: readonly DataColumn[],
+  tableName: string,
+  target: SqlTarget,
+  primaryKey: number | null = null,
+): string {
+  const names = columnNames(columns);
+  const lines = columns.map((column, i) => {
+    const key = primaryKey === i ? ' PRIMARY KEY' : '';
+    return `  ${quoteName(names[i]!, target)} ${typeName(column, target)}${key}`;
+  });
+  return `CREATE TABLE ${quoteName(tableName, target)} (\n${lines.join(',\n')}\n);`;
+}
+
 export function tableToSql(columns: readonly DataColumn[], options: SqlOptions): string {
   const { target } = options;
   const names = columnNames(columns);
-  const table = quoteName(cleanName(options.tableName) || 'my_table', target);
+  const tableName = cleanName(options.tableName) || 'my_table';
+  const table = quoteName(tableName, target);
   const parts: string[] = [];
 
   if (options.createTable) {
-    const lines = columns.map((column, i) => {
-      const key = options.primaryKey === i ? ' PRIMARY KEY' : '';
-      return `  ${quoteName(names[i]!, target)} ${typeName(column, target)}${key}`;
-    });
-    parts.push(`CREATE TABLE ${table} (\n${lines.join(',\n')}\n);`);
+    parts.push(createTableSql(columns, tableName, target, options.primaryKey));
   }
 
   const columnList = names.map((name) => quoteName(name, target)).join(', ');

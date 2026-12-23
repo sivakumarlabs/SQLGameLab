@@ -64,6 +64,12 @@ export class Licenses {
       use: 'reads CSV files',
       license: 'MIT',
     },
+    {
+      name: 'read-excel-file and write-excel-file',
+      url: 'https://gitlab.com/catamphetamine/read-excel-file',
+      use: 'read and write Excel files',
+      license: 'MIT',
+    },
     { name: 'RxJS', url: 'https://rxjs.dev', use: 'used by Angular', license: 'Apache-2.0' },
     { name: 'Tailwind CSS', url: 'https://tailwindcss.com', use: 'styling', license: 'MIT' },
     {
