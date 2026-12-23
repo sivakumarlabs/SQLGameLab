@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { SQL_FORMATTER, SQL_SYNTAX_CHECKER } from '../../content/tools';
+import { POSTGRESQL_EDITOR, SQL_FORMATTER, SQL_SYNTAX_CHECKER, Tool } from '../../content/tools';
 import {
   FORMAT_LANGUAGES,
   FormatStyle,
@@ -28,6 +28,8 @@ export class FormatterPage {
   private readonly router = inject(Router);
 
   protected readonly tool = SQL_FORMATTER;
+  protected readonly checker = SQL_SYNTAX_CHECKER;
+  protected readonly editor = POSTGRESQL_EDITOR;
   protected readonly languages = FORMAT_LANGUAGES;
   protected readonly keywordCases = KEYWORD_CASES;
   protected readonly indents = INDENTS;
@@ -54,9 +56,9 @@ export class FormatterPage {
     }
   }
 
-  protected checkSyntax(): void {
+  protected sendTo(tool: Tool): void {
     this.draft.put(this.output() || this.input());
-    void this.router.navigate(['/tools', SQL_SYNTAX_CHECKER.slug]);
+    void this.router.navigate(['/tools', tool.slug]);
   }
 
   private readStyle(): FormatStyle {

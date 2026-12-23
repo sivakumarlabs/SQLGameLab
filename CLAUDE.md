@@ -50,6 +50,9 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 - Tools run fully in the browser. Never upload or save what a visitor pastes.
 - CSV to SQL and JSON to SQL share `pages/tools/table-converter.ts`: `read-csv.ts` and
   `read-json.ts` make a data table, `table-to-sql.ts` writes it for each database.
+- The online editor (`pages/tools/editor-page.ts`) keeps changes between runs. Its Stop button calls
+  `SqlEngine.stop()`, which restarts PostgreSQL. Database ids in `content/editor-databases.ts` are
+  in share links: never change them.
 - The syntax checker uses `libpg-query` (PostgreSQL 18's parser). Its wasm is copied to
   the site root, where the library looks for it. It reports positions in characters, not JavaScript string units.
 

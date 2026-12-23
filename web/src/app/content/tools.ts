@@ -224,7 +224,47 @@ export const LIST_TO_IN: Tool = {
   ],
 };
 
+export const POSTGRESQL_EDITOR: Tool = {
+  slug: 'postgresql-online-editor',
+  name: 'Online PostgreSQL editor',
+  blurb: 'Run SQL on a real PostgreSQL database, with sample tables and nothing to install.',
+  intro:
+    'Write SQL and run it on real PostgreSQL, right in your browser. Start from sample tables or an empty database.',
+  title: 'Online PostgreSQL editor: run SQL in your browser',
+  description:
+    'Run PostgreSQL online with no sign-up or install. Create tables, insert rows and test queries on a real PostgreSQL database inside your browser, then share a link.',
+  howTo: [
+    'Pick a sample database, or an empty one to create your own tables.',
+    'Write one or more statements and press Run, or Ctrl+Enter.',
+    'Copy a share link to send your SQL to someone else.',
+  ],
+  questions: [
+    {
+      q: 'Is this a real PostgreSQL database?',
+      a: 'Yes, PostgreSQL 19. It is compiled to run inside your browser by the PGlite project, so joins, window functions, JSONB and EXPLAIN all work as they do on a server.',
+    },
+    {
+      q: 'Are my tables saved?',
+      a: 'They last while this page is open. Reloading, resetting or going to another page starts the database fresh, so keep a copy of SQL you need.',
+    },
+    {
+      q: 'Who can see my SQL?',
+      a: 'Only you. Nothing is sent to a server. A share link holds your SQL inside the link itself, so anyone you give it to can read it.',
+    },
+    {
+      q: 'What if a query never finishes?',
+      a: 'Press Stop. It restarts the database, so changes you made to the data are lost, but your SQL stays in the editor.',
+    },
+  ],
+  learn: [
+    { link: '/play', text: 'Learn SQL in a story' },
+    { link: '/practice', text: 'Practise SQL by topic' },
+    { link: '/playground', text: 'Design tables on a diagram' },
+  ],
+};
+
 export const TOOLS: readonly Tool[] = [
+  POSTGRESQL_EDITOR,
   SQL_FORMATTER,
   SQL_SYNTAX_CHECKER,
   CSV_TO_SQL,

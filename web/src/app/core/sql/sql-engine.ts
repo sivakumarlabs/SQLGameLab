@@ -56,6 +56,21 @@ export class SqlEngine implements OnDestroy {
     return { ok: false, error: { message: 'Unexpected reply from the SQL engine.' } };
   }
 
+  /**
+   * Shuts PostgreSQL down, which is the only way to end a query that runs too long. Waiting calls
+   * fail, and the next call starts an empty database.
+   */
+  stop(): void {
+    this.worker?.terminate();
+    this.worker = null;
+    this.loadedSeed = null;
+    this.status.set('idle');
+    for (const [id, p] of this.pending) {
+      p.resolve({ id, type: 'failed', error: { message: 'Stopped.' } });
+    }
+    this.pending.clear();
+  }
+
   ngOnDestroy(): void {
     this.worker?.terminate();
   }

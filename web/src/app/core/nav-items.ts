@@ -35,6 +35,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     path: 'tools',
     label: 'Tools',
-    blurb: 'Format and check SQL, or turn CSV and JSON into tables.',
+    blurb: 'Run, format and check SQL, or turn CSV into a table.',
   },
 ];
