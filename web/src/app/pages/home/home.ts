@@ -15,7 +15,9 @@ export class Home {
 
   protected readonly items = NAV_ITEMS;
   protected readonly chapter = CHAPTER_1;
-  protected readonly started = computed(() => this.progress.solvedCount() > 0);
+  protected readonly started = computed(() =>
+    this.chapter.levels.some((l) => this.progress.isSolved(l.id)),
+  );
   protected readonly nextLevel = computed(
     () => this.chapter.levels.find((l) => !this.progress.isSolved(l.id)) ?? this.chapter.levels[0]!,
   );
