@@ -11,6 +11,10 @@ export interface QueryResult {
   durationMs: number;
   /** Set for statements without a result set, such as INSERT or CREATE. */
   command?: string;
+  /** Rows changed by an INSERT, UPDATE or DELETE. */
+  affectedRows?: number;
+  /** The statement's SQL, set when a run held more than one statement. */
+  statement?: string;
 }
 
 export interface SqlError {
@@ -20,4 +24,6 @@ export interface SqlError {
   hint?: string;
 }
 
-export type RunOutcome = { ok: true; result: QueryResult } | { ok: false; error: SqlError };
+export type RunOutcome =
+  /** `result` is the last statement's result; `results` holds one per statement, in order. */
+  { ok: true; result: QueryResult; results: QueryResult[] } | { ok: false; error: SqlError };
