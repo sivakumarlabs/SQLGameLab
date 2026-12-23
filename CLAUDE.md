@@ -23,6 +23,18 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
   (ignores column names, respects order only when `ordered: true`).
 - Story content is typed TypeScript in `src/app/content/`. `chapter-1.spec.ts` runs every
   solution on real PostgreSQL; add new chapters to that test.
+- `shared/sql-puzzle.ts` is the workbench (brief, hints, editor, verdict) for story levels, drills
+  and the daily puzzle. Change it once, not per page.
+
+## Practice, quiz and daily
+
+- `content/drills.ts`, `content/daily-puzzles.ts` and `content/quizzes.ts` hold the content;
+  `content/datasets.ts` holds the shared sample databases. `puzzles.spec.ts` and `quizzes.spec.ts`
+  check every answer on real PostgreSQL. In quizzes the first option is the right one; the page
+  shuffles them.
+- Ids are saved in learners' browsers and used in URLs: never change a released id.
+- The daily puzzle is picked from the learner's local date (`core/daily/daily.ts`), with no server.
+  Day 1 is 23 December 2026 and the list repeats after the last puzzle. Only add at the end.
 
 ## Schema playground
 
@@ -56,3 +68,12 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 - **No AI features** in the product for now.
 - **Original content only**: no names, characters or themes from existing games.
 - Git flow: `feature/*` -> `develop` -> `staging` -> `main`. Open PRs into `develop`.
+
+## Legal and site pages
+
+- About, Contact, Privacy, Terms and Licenses use `shared/text-page.ts`; the footer lists them from
+  `core/site-links.ts`.
+- `pages/privacy/privacy.html` must stay true. When a change stores something new, calls an outside
+  service or turns on a Cloudflare feature, update the page and its date in the same pull request.
+- `npm run build` also writes `third-party-licenses.txt`. Add a new runtime dependency to
+  `pages/licenses/licenses.ts`.

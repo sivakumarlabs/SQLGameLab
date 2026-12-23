@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
 
-const comingSoon = () => import('./pages/coming-soon/coming-soon').then((m) => m.ComingSoon);
-
 export const routes: Routes = [
   {
     path: '',
@@ -29,21 +27,35 @@ export const routes: Routes = [
   {
     path: 'practice',
     title: 'SQL practice drills',
-    loadComponent: comingSoon,
+    loadComponent: () => import('./pages/practice/practice-list').then((m) => m.PracticeList),
     data: {
-      heading: 'Practice drills',
       description:
-        'Free SQL practice exercises by topic, with row-by-row feedback on every answer.',
+        'Free SQL practice exercises by topic, from SELECT to window functions, with row-by-row feedback on every answer.',
+    },
+  },
+  {
+    path: 'practice/:drillId',
+    title: 'Practice drill',
+    loadComponent: () => import('./pages/practice/drill-page').then((m) => m.DrillPage),
+    data: {
+      description: 'A short SQL exercise on real PostgreSQL. See which rows are right.',
     },
   },
   {
     path: 'quiz',
-    title: 'SQL quiz',
-    loadComponent: comingSoon,
+    title: 'SQL quizzes',
+    loadComponent: () => import('./pages/quiz/quiz-list').then((m) => m.QuizList),
     data: {
-      heading: 'Quizzes',
       description:
-        'Test your SQL with predict-the-output, spot-the-bug and multiple-choice questions.',
+        'Test your SQL with predict-the-output, spot-the-bug, order-the-clauses and multiple-choice questions.',
+    },
+  },
+  {
+    path: 'quiz/:quizId',
+    title: 'SQL quiz',
+    loadComponent: () => import('./pages/quiz/quiz-page').then((m) => m.QuizPage),
+    data: {
+      description: 'Eight quick SQL questions, each with an explanation.',
     },
   },
   {
@@ -58,20 +70,52 @@ export const routes: Routes = [
   {
     path: 'daily',
     title: 'Daily SQL challenge',
-    loadComponent: comingSoon,
+    loadComponent: () => import('./pages/daily/daily-page').then((m) => m.DailyPage),
     data: {
-      heading: 'Daily challenge',
-      description: 'A new SQL puzzle every day. Solve it and share your result.',
+      description: 'One SQL puzzle a day, the same for everyone. Solve it and share your result.',
     },
   },
   {
     path: 'about',
     title: 'About',
-    loadComponent: comingSoon,
+    loadComponent: () => import('./pages/about/about').then((m) => m.About),
     data: {
-      heading: 'About SQLGameLab',
       description:
         'SQLGameLab is a free, open-source way to learn SQL, built with Angular and PostgreSQL.',
+    },
+  },
+  {
+    path: 'contact',
+    title: 'Contact',
+    loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact),
+    data: {
+      description:
+        'Report a bug, suggest a level or ask a question about SQLGameLab, the free SQL learning game.',
+    },
+  },
+  {
+    path: 'privacy',
+    title: 'Privacy',
+    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
+    data: {
+      description:
+        'What SQLGameLab saves in your browser, what its host Cloudflare handles and how to delete your data.',
+    },
+  },
+  {
+    path: 'terms',
+    title: 'Terms of use',
+    loadComponent: () => import('./pages/terms/terms').then((m) => m.Terms),
+    data: {
+      description: 'The terms for using SQLGameLab, a free and open-source site for learning SQL.',
+    },
+  },
+  {
+    path: 'licenses',
+    title: 'Licenses',
+    loadComponent: () => import('./pages/licenses/licenses').then((m) => m.Licenses),
+    data: {
+      description: 'The open-source software and fonts used by SQLGameLab, with their licenses.',
     },
   },
   {

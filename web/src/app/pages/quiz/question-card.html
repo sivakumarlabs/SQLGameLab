@@ -1,0 +1,202 @@
+@let q = question();
+
+@if (q.tables?.length) {
+  <div class="flex flex-wrap gap-6">
+    @for (table of q.tables; track table.name) {
+      <table class="border-collapse self-start bg-white font-mono text-sm">
+        <caption class="pb-1 text-left font-bold">
+          {{
+            table.name
+          }}
+        </caption>
+        <thead>
+          <tr>
+            @for (col of columnNames(table); track col) {
+              <th
+                scope="col"
+                class="border border-ink-200 bg-ink-50 px-3 py-1 text-left font-bold text-ink-700"
+              >
+                {{ col }}
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.rows; track $index) {
+            <tr>
+              @for (cell of row; track $index) {
+                <td
+                  class="border border-ink-100 px-3 py-1"
+                  [class.italic]="cell === null"
+                  [class.text-ink-500]="cell === null"
+                >
+                  {{ show(cell) }}
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}
+
+@if (sql(); as text) {
+  <pre
+    class="mt-5 overflow-x-auto rounded-xl bg-ink-950 p-4 font-mono text-[15px] leading-relaxed text-ink-50"
+    >{{ text }}</pre>
+}
+
+@switch (q.kind) {
+  @case ('choice') {
+    <ul class="mt-5 space-y-2">
+      @for (i of shuffled(); track i) {
+        <li>
+          <button
+            type="button"
+            class="w-full rounded-lg border-2 px-4 py-3 text-left"
+            [class]="optionClass(i)"
+            [disabled]="done()"
+            (click)="pick(i, 0)"
+          >
+            {{ q.options[i] }}
+            @if (done() && i === 0) {
+              <span class="sr-only">(right answer)</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  @case ('predict') {
+    <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+      @for (i of shuffled(); track i) {
+        <li>
+          <button
+            type="button"
+            class="flex h-full w-full flex-col items-start justify-start rounded-lg border-2 px-4 py-3 text-left font-mono text-sm"
+            [class]="optionClass(i)"
+            [disabled]="done()"
+            (click)="pick(i, 0)"
+          >
+            @for (row of q.options[i]; track $index) {
+              <span class="flex gap-3 py-0.5">
+                @for (cell of row; track $index) {
+                  <span
+                    class="min-w-16"
+                    [class.italic]="cell === null"
+                    [class.opacity-70]="cell === null"
+                    >{{ show(cell) }}</span
+                  >
+                }
+              </span>
+            }
+            @if (done() && i === 0) {
+              <span class="sr-only">(right answer)</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  @case ('bug') {
+    <ol class="mt-5 overflow-hidden rounded-xl bg-ink-950 py-2 font-mono text-[15px] text-ink-50">
+      @for (line of q.lines; track $index; let i = $index) {
+        <li>
+          <button
+            type="button"
+            class="flex w-full gap-4 px-4 py-1.5 text-left whitespace-pre-wrap"
+            [class]="
+              done() && i === q.bugLine
+                ? 'bg-highlight text-ink-950'
+                : done() && i === picked()
+                  ? 'text-ink-400 line-through'
+                  : done()
+                    ? ''
+                    : 'hover:bg-white/10'
+            "
+            [disabled]="done()"
+            [attr.aria-label]="'Line ' + (i + 1) + ': ' + line"
+            (click)="pick(i, q.bugLine)"
+          >
+            <span class="w-4 shrink-0 text-right opacity-60">{{ i + 1 }}</span>
+            <span>{{ line }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+    @if (done()) {
+      <p class="mt-3">
+        Line {{ q.bugLine + 1 }} should be:
+        <code class="rounded bg-ink-50 px-2 py-0.5">{{ q.fixedLine }}</code>
+      </p>
+    } @else {
+      <p class="mt-2 text-sm text-ink-500">Pick the line.</p>
+    }
+  }
+  @case ('order') {
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      <div>
+        <h3 class="font-bold">{{ done() ? 'The right order' : 'Lines to place' }}</h3>
+        <ul class="mt-2 space-y-2">
+          @for (i of shuffled(); track i) {
+            @if (!placed().includes(i)) {
+              <li>
+                <button
+                  type="button"
+                  class="w-full rounded-lg border-2 border-ink-200 bg-white px-3 py-2 text-left font-mono text-sm hover:border-cobalt"
+                  (click)="place(i)"
+                >
+                  {{ q.parts[i] }}
+                </button>
+              </li>
+            }
+          }
+        </ul>
+        @if (placed().length === q.parts.length && !done()) {
+          <button
+            type="button"
+            class="btn bg-cobalt text-white hover:bg-cobalt-dark"
+            (click)="checkOrder()"
+          >
+            Check the order
+          </button>
+        }
+        @if (done()) {
+          <pre class="mt-2 overflow-x-auto rounded-lg bg-ink-50 p-3 font-mono text-sm">{{
+            q.parts.join('\n')
+          }}</pre>
+        }
+      </div>
+      <div>
+        <h3 class="font-bold">Your query</h3>
+        <ol class="mt-2 min-h-32 space-y-1 rounded-xl bg-ink-950 p-3 font-mono text-sm">
+          @for (i of placed(); track i; let at = $index) {
+            <li>
+              <button
+                type="button"
+                class="w-full rounded px-2 py-1.5 text-left"
+                [class]="
+                  !done()
+                    ? 'text-ink-50 hover:bg-white/10'
+                    : i === at
+                      ? 'bg-highlight text-ink-950'
+                      : 'text-ink-400 line-through'
+                "
+                [disabled]="done()"
+                [attr.aria-label]="'Take back: ' + q.parts[i]"
+                (click)="unplace(i)"
+              >
+                {{ q.parts[i] }}
+              </button>
+            </li>
+          } @empty {
+            <li class="px-2 py-1.5 text-ink-400">
+              Click the lines in order. The first goes on top.
+            </li>
+          }
+        </ol>
+      </div>
+    </div>
+  }
+}
