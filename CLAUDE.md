@@ -56,3 +56,12 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 - **No AI features** in the product for now.
 - **Original content only**: no names, characters or themes from existing games.
 - Git flow: `feature/*` -> `develop` -> `staging` -> `main`. Open PRs into `develop`.
+
+## Legal and site pages
+
+- About, Contact, Privacy, Terms and Licenses use `shared/text-page.ts`; the footer lists them from
+  `core/site-links.ts`.
+- `pages/privacy/privacy.html` must stay true. When a change stores something new, calls an outside
+  service or turns on a Cloudflare feature, update the page and its date in the same pull request.
+- `npm run build` also writes `third-party-licenses.txt`. Add a new runtime dependency to
+  `pages/licenses/licenses.ts`.

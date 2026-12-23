@@ -7,10 +7,10 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <section class="mx-auto max-w-3xl px-4 py-20 text-center">
-      <p class="text-sm font-semibold uppercase tracking-wide text-brand-600">Coming soon</p>
-      <h1 class="mt-2 text-3xl font-bold tracking-tight">{{ heading() }}</h1>
-      <p class="mt-4 text-slate-600">{{ description() }}</p>
-      <a routerLink="/" class="mt-8 inline-block font-medium text-brand-600 hover:underline"
+      <p class="font-bold text-ink-500">Coming soon</p>
+      <h1 class="mt-2 text-4xl font-extrabold">{{ heading() }}</h1>
+      <p class="mt-4 text-ink-700">{{ description() }}</p>
+      <a routerLink="/" class="mt-8 inline-block font-bold text-cobalt underline underline-offset-4"
         >Back to home</a
       >
     </section>
