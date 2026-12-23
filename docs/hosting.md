@@ -38,9 +38,12 @@ Do staging first. A branch needs `web/wrangler.jsonc` before its Worker can buil
    **Create application**, then **GitHub**. Give Cloudflare access to the `sqlgamelab` repository
    only, and select it.
 3. Enter the staging settings below and select **Save and Deploy**.
+   The root directory defaults to `/`, which fails because the app is in `web`.
 4. Open the Worker's **Settings > Build > Branch control**. Set the production branch to the one
-   in the table and turn **Enable Preview Builds** off. If the first build ran on another branch
-   and failed, that is expected: push to the right branch to build again.
+   in the table and turn **Enable Preview Builds** off.
+   The first build uses the repository's default branch, `main`. For staging it fails if `main`
+   does not contain the app yet. Retrying repeats the same commit, so merge a new commit into
+   `staging` to start a build with the right branch.
 5. Test staging, promote `staging` to `main`, then repeat steps 2 to 4 with the production settings.
 
 | Setting | Staging | Production |
