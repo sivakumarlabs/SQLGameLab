@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { NAV_ITEMS } from './core/nav-items';
+import { REPO_URL, SITE_PAGES } from './core/site-links';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -27,5 +28,13 @@ describe('App', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('footer')?.textContent).toContain(
       'AGPL-3.0',
     );
+  });
+
+  it('links every site page from the footer', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll('footer a');
+    const hrefs = Array.from(links).map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual([...SITE_PAGES.map((p) => `/${p.path}`), REPO_URL]);
   });
 });

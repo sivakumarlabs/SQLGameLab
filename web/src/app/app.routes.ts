@@ -67,11 +67,44 @@ export const routes: Routes = [
   {
     path: 'about',
     title: 'About',
-    loadComponent: comingSoon,
+    loadComponent: () => import('./pages/about/about').then((m) => m.About),
     data: {
-      heading: 'About SQLGameLab',
       description:
         'SQLGameLab is a free, open-source way to learn SQL, built with Angular and PostgreSQL.',
+    },
+  },
+  {
+    path: 'contact',
+    title: 'Contact',
+    loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact),
+    data: {
+      description:
+        'Report a bug, suggest a level or ask a question about SQLGameLab, the free SQL learning game.',
+    },
+  },
+  {
+    path: 'privacy',
+    title: 'Privacy',
+    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
+    data: {
+      description:
+        'What SQLGameLab saves in your browser, what its host Cloudflare handles and how to delete your data.',
+    },
+  },
+  {
+    path: 'terms',
+    title: 'Terms of use',
+    loadComponent: () => import('./pages/terms/terms').then((m) => m.Terms),
+    data: {
+      description: 'The terms for using SQLGameLab, a free and open-source site for learning SQL.',
+    },
+  },
+  {
+    path: 'licenses',
+    title: 'Licenses',
+    loadComponent: () => import('./pages/licenses/licenses').then((m) => m.Licenses),
+    data: {
+      description: 'The open-source software and fonts used by SQLGameLab, with their licenses.',
     },
   },
   {

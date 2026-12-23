@@ -66,6 +66,40 @@
   background-size: 24px 24px;
 }
 
+/* Plain text pages: About, Privacy, Terms and so on. */
+@utility reading {
+  color: var(--color-ink-700);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  & h2 {
+    margin-top: 2.25rem;
+    color: var(--color-ink-900);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  & p,
+  & ul {
+    margin-top: 0.875rem;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.375rem;
+  }
+  & li + li {
+    margin-top: 0.5rem;
+  }
+  & strong {
+    color: var(--color-ink-900);
+  }
+  & a:not(.btn) {
+    color: var(--color-cobalt);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 @utility btn {
   display: inline-flex;
   align-items: center;
