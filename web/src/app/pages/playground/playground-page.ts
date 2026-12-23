@@ -26,7 +26,7 @@ export class PlaygroundPage implements OnInit {
   protected readonly notice = signal<string | null>(null);
 
   protected readonly query = signal('SELECT *\nFROM customers;');
-  protected readonly result = signal<QueryResult | null>(null);
+  protected readonly results = signal<QueryResult[]>([]);
   protected readonly error = signal<SqlError | null>(null);
   protected readonly running = signal(false);
   protected readonly schemaMap = signal<SchemaMap>({});
@@ -56,7 +56,7 @@ export class PlaygroundPage implements OnInit {
     this.store.loadTemplate(id);
     const first = this.store.model().tables[0];
     if (first) this.query.set(`SELECT *\nFROM ${first.name};`);
-    this.result.set(null);
+    this.results.set([]);
     this.error.set(null);
   }
 
@@ -94,7 +94,7 @@ export class PlaygroundPage implements OnInit {
       if (!(await this.apply())) return;
       const outcome = await this.engine.run(this.query(), true);
       this.error.set(outcome.ok ? null : outcome.error);
-      this.result.set(outcome.ok ? outcome.result : null);
+      this.results.set(outcome.ok ? outcome.results : []);
     } finally {
       this.running.set(false);
     }
@@ -103,7 +103,7 @@ export class PlaygroundPage implements OnInit {
   protected async resetData(): Promise<void> {
     this.applied = null;
     await this.apply(true);
-    this.result.set(null);
+    this.results.set([]);
     this.flash('Tables and sample rows were recreated.');
   }
 

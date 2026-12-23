@@ -1,4 +1,5 @@
 import type { PGlite, PGliteOptions } from '@electric-sql/pglite';
+import { splitStatements } from './split-statements';
 import type { Cell, QueryResult, RunOutcome, SqlError } from './sql-types';
 
 /** The most rows sent back to the UI for one query. */
@@ -22,9 +23,9 @@ export async function resetDatabase(db: Db, seedSql: string): Promise<void> {
 }
 
 /**
- * Runs learner SQL and returns the last statement's result. By default it runs inside a
- * transaction that is always rolled back, so a level's data never changes between attempts.
- * With `persist`, changes are kept (used by the schema playground).
+ * Runs learner SQL and returns a result for every statement, plus the last one on its own.
+ * By default it runs inside a transaction that is always rolled back, so a level's data never
+ * changes between attempts. With `persist`, changes are kept (used by the schema playground).
  */
 export async function runQuery(
   db: Db,
@@ -38,30 +39,57 @@ export async function runQuery(
   const started = performance.now();
   if (!persist) await db.exec('BEGIN');
   try {
-    const results = await db.exec(sql, { rowMode: 'array' });
+    const raw = await db.exec(sql, { rowMode: 'array' });
     const durationMs = Math.round(performance.now() - started);
-    const last = results.at(-1);
-    if (!last) {
+    if (raw.length === 0) {
       return { ok: false, error: { message: 'That query did not contain a statement.' } };
     }
-    const allRows = (last.rows as unknown as unknown[][]) ?? [];
-    const columns = last.fields.map((f) => f.name);
-    const result: QueryResult = {
-      columns,
-      rows: allRows.slice(0, maxRows).map((row) => row.map(toCell)),
-      rowCount: allRows.length,
-      truncated: allRows.length > maxRows,
-      durationMs,
-    };
-    if (columns.length === 0) {
-      result.command = commandName(sql);
-    }
-    return { ok: true, result };
+    const statements = splitStatements(sql);
+    const labelled = raw.length > 1 && statements.length === raw.length;
+    const results = raw.map((r, i) => {
+      const result = toResult(r, maxRows, durationMs, statements[i]);
+      if (labelled) result.statement = statements[i];
+      return result;
+    });
+    return { ok: true, result: results[results.length - 1], results };
   } catch (err) {
     return { ok: false, error: toSqlError(err) };
   } finally {
     if (!persist) await db.exec('ROLLBACK');
   }
+}
+
+type ExecResult = Awaited<ReturnType<Db['exec']>>[number] & {
+  command?: string;
+  rowCount?: number;
+};
+
+function toResult(
+  r: ExecResult,
+  maxRows: number,
+  durationMs: number,
+  statement: string | undefined,
+): QueryResult {
+  const allRows = (r.rows as unknown as unknown[][]) ?? [];
+  const columns = r.fields.map((f) => f.name);
+  const result: QueryResult = {
+    columns,
+    rows: allRows.slice(0, maxRows).map((row) => row.map(toCell)),
+    rowCount: allRows.length,
+    truncated: allRows.length > maxRows,
+    durationMs,
+  };
+  if (columns.length === 0) {
+    result.command = r.command?.toUpperCase() || firstWord(statement);
+    if (
+      r.command &&
+      /^(INSERT|UPDATE|DELETE|MERGE)$/i.test(r.command) &&
+      r.rowCount !== undefined
+    ) {
+      result.affectedRows = r.rowCount;
+    }
+  }
+  return result;
 }
 
 function toCell(value: unknown): Cell {
@@ -74,9 +102,8 @@ function toCell(value: unknown): Cell {
   return JSON.stringify(value);
 }
 
-function commandName(sql: string): string {
-  const statements = sql.split(';').filter((s) => s.trim());
-  return statements.at(-1)?.trim().split(/\s+/)[0]?.toUpperCase() ?? 'OK';
+function firstWord(statement: string | undefined): string {
+  return statement?.trim().split(/\s+/)[0]?.toUpperCase() || 'OK';
 }
 
 export function toSqlError(err: unknown): SqlError {
