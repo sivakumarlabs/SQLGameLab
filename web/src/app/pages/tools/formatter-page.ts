@@ -10,6 +10,7 @@ import {
   parseStyle,
 } from '../../core/tools/format-sql';
 import { ToolDraft } from '../../core/tools/tool-draft';
+import { CopyButton } from '../../shared/copy-button';
 import { SqlEditor } from '../../shared/sql-editor';
 import { ToolPage } from '../../shared/tool-page';
 
@@ -19,7 +20,7 @@ const EXAMPLE = `select c.city, count(*) as orders, sum(o.total) as revenue from
 
 @Component({
   selector: 'app-formatter-page',
-  imports: [SqlEditor, ToolPage],
+  imports: [CopyButton, SqlEditor, ToolPage],
   templateUrl: './formatter-page.html',
 })
 export class FormatterPage {
@@ -33,7 +34,6 @@ export class FormatterPage {
 
   protected readonly style = signal<FormatStyle>(this.readStyle());
   protected readonly input = signal(this.draft.take() ?? EXAMPLE);
-  protected readonly notice = signal('');
 
   private readonly outcome = computed(() => formatSql(this.input(), this.style()));
   protected readonly output = computed(() => {
@@ -52,16 +52,6 @@ export class FormatterPage {
     } catch {
       // Storage can be full or blocked (private mode). The choice then lasts for this visit only.
     }
-  }
-
-  protected async copy(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(this.output());
-      this.notice.set('Copied.');
-    } catch {
-      this.notice.set('Your browser blocked the clipboard. Select the text and copy it.');
-    }
-    setTimeout(() => this.notice.set(''), 4000);
   }
 
   protected checkSyntax(): void {

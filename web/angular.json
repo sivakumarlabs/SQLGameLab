@@ -38,6 +38,7 @@
               }
             ],
             "styles": ["src/styles.css"],
+            "allowedCommonJsDependencies": ["papaparse", "nearley"],
             "externalDependencies": [
               "node:module",
               "node:fs",

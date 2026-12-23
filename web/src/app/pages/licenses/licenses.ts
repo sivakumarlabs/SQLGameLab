@@ -58,6 +58,12 @@ export class Licenses {
       use: "PostgreSQL's parser, used by the syntax checker",
       license: 'MIT',
     },
+    {
+      name: 'Papa Parse',
+      url: 'https://www.papaparse.com',
+      use: 'reads CSV files',
+      license: 'MIT',
+    },
     { name: 'RxJS', url: 'https://rxjs.dev', use: 'used by Angular', license: 'Apache-2.0' },
     { name: 'Tailwind CSS', url: 'https://tailwindcss.com', use: 'styling', license: 'MIT' },
     {

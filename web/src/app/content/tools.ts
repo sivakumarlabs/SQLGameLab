@@ -118,4 +118,117 @@ export const SQL_MINIFIER: Tool = {
   ],
 };
 
-export const TOOLS: readonly Tool[] = [SQL_FORMATTER, SQL_SYNTAX_CHECKER, SQL_MINIFIER];
+export const CSV_TO_SQL: Tool = {
+  slug: 'csv-to-sql',
+  name: 'CSV to SQL converter',
+  blurb: 'Turn a CSV file or spreadsheet cells into CREATE TABLE and INSERT statements.',
+  intro:
+    'Paste CSV or cells from a spreadsheet and get a table with the right column types. Then query it right here.',
+  title: 'CSV to SQL converter: CREATE TABLE and INSERT',
+  description:
+    'Convert CSV or Excel cells to SQL online. Detects column types and writes CREATE TABLE and INSERT for PostgreSQL, MySQL, SQLite and SQL Server. Nothing is uploaded.',
+  howTo: [
+    'Paste CSV, paste cells copied from Excel or Google Sheets, or open a file.',
+    'Check the table name, the database and the column types.',
+    'Copy or download the SQL, or run a query on your data at the bottom.',
+  ],
+  questions: [
+    {
+      q: 'Is my file uploaded?',
+      a: 'No. The file is read and converted inside your browser, and so is the database you can query. Nothing is sent or saved.',
+    },
+    {
+      q: 'Can I convert an Excel file?',
+      a: 'Copy the cells in Excel and paste them here, or save the sheet as CSV first. Opening .xlsx files directly is not supported.',
+    },
+    {
+      q: 'Why did a column become text?',
+      a: 'Every value has to fit a type for it to be used. Codes such as 00123 stay text so they keep their zeros, and dates must look like 2026-01-31. You can change any type yourself.',
+    },
+    {
+      q: 'What happens to empty cells?',
+      a: 'They become NULL, which is how SQL marks a missing value.',
+    },
+  ],
+  learn: [
+    { link: '/practice/p-filter-1', text: 'Practise choosing columns' },
+    { link: '/playground', text: 'Design tables in the playground' },
+  ],
+};
+
+export const JSON_TO_SQL: Tool = {
+  slug: 'json-to-sql',
+  name: 'JSON to SQL converter',
+  blurb: 'Turn a JSON list of objects into a table, with nested values kept as JSON.',
+  intro:
+    'Paste a JSON list and get CREATE TABLE and INSERT statements. Each object becomes a row and each field a column.',
+  title: 'JSON to SQL converter: turn JSON into INSERT',
+  description:
+    'Convert JSON to SQL online. Turns a list of objects into CREATE TABLE and INSERT statements for PostgreSQL, MySQL, SQLite and SQL Server. Free, nothing is uploaded.',
+  howTo: [
+    'Paste a JSON list of objects, or open a .json or .jsonl file.',
+    'Check the table name, the database and the column types.',
+    'Copy or download the SQL, or run a query on your data at the bottom.',
+  ],
+  questions: [
+    {
+      q: 'What happens to nested objects and lists?',
+      a: 'They stay together in one JSON column. In PostgreSQL that column is jsonb, so you can still search inside it.',
+    },
+    {
+      q: 'What if some objects have fields that others lack?',
+      a: 'The table gets a column for every field that appears anywhere. Rows without that field get NULL.',
+    },
+    {
+      q: 'Is my JSON uploaded?',
+      a: 'No. It is converted inside your browser. Nothing is sent or saved.',
+    },
+  ],
+  learn: [
+    { link: '/practice', text: 'Practise SQL by topic' },
+    { link: '/playground', text: 'Design tables in the playground' },
+  ],
+};
+
+export const LIST_TO_IN: Tool = {
+  slug: 'list-to-sql-in-clause',
+  name: 'List to SQL IN clause',
+  blurb: 'Turn a column of values into IN (...), with quotes and commas in place.',
+  intro:
+    'Paste a column of ids or names and get a ready SQL condition, with quotes and commas in the right places.',
+  title: 'List to SQL IN clause: add quotes and commas',
+  description:
+    "Turn a column of values into a SQL IN clause online. Adds quotes and commas, removes duplicates and can split long lists for Oracle's 1,000 limit. Nothing is uploaded.",
+  howTo: [
+    'Paste your values, one per line. A single line with commas works too.',
+    'Type the name of the column you are filtering.',
+    'Copy the condition and put it after WHERE in your query.',
+  ],
+  questions: [
+    {
+      q: 'When are values put in quotes?',
+      a: 'If every value is a number, they stay bare. If any value is text, all of them get quotes, because a list should hold one type.',
+    },
+    {
+      q: 'What about names with an apostrophe?',
+      a: "The apostrophe is doubled, as SQL expects, so Smith's becomes 'Smith''s'.",
+    },
+    {
+      q: 'Is there a limit on how many values fit?',
+      a: 'Oracle allows 1,000 values in one list, and you can split longer lists here. Other databases accept more, but for many thousands of values a join to a table is usually faster.',
+    },
+  ],
+  learn: [
+    { link: '/practice/p-filter-3', text: 'Practise IN' },
+    { link: '/practice/p-join-1', text: 'Practise joins' },
+  ],
+};
+
+export const TOOLS: readonly Tool[] = [
+  SQL_FORMATTER,
+  SQL_SYNTAX_CHECKER,
+  CSV_TO_SQL,
+  JSON_TO_SQL,
+  LIST_TO_IN,
+  SQL_MINIFIER,
+];

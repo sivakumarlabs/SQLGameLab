@@ -1,5 +1,12 @@
 import { Routes } from '@angular/router';
-import { SQL_FORMATTER, SQL_MINIFIER, SQL_SYNTAX_CHECKER } from './content/tools';
+import {
+  CSV_TO_SQL,
+  JSON_TO_SQL,
+  LIST_TO_IN,
+  SQL_FORMATTER,
+  SQL_MINIFIER,
+  SQL_SYNTAX_CHECKER,
+} from './content/tools';
 
 export const routes: Routes = [
   {
@@ -82,7 +89,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tools/tool-list').then((m) => m.ToolList),
     data: {
       description:
-        'Free online SQL tools: format or minify SQL and check PostgreSQL syntax. They run in your browser, so nothing is uploaded.',
+        'Free online SQL tools: format SQL, check PostgreSQL syntax and convert CSV or JSON. They run in your browser, so nothing is uploaded.',
     },
   },
   {
@@ -102,6 +109,24 @@ export const routes: Routes = [
     title: SQL_MINIFIER.title,
     loadComponent: () => import('./pages/tools/minifier-page').then((m) => m.MinifierPage),
     data: { description: SQL_MINIFIER.description },
+  },
+  {
+    path: `tools/${CSV_TO_SQL.slug}`,
+    title: CSV_TO_SQL.title,
+    loadComponent: () => import('./pages/tools/csv-page').then((m) => m.CsvPage),
+    data: { description: CSV_TO_SQL.description },
+  },
+  {
+    path: `tools/${JSON_TO_SQL.slug}`,
+    title: JSON_TO_SQL.title,
+    loadComponent: () => import('./pages/tools/json-page').then((m) => m.JsonPage),
+    data: { description: JSON_TO_SQL.description },
+  },
+  {
+    path: `tools/${LIST_TO_IN.slug}`,
+    title: LIST_TO_IN.title,
+    loadComponent: () => import('./pages/tools/in-list-page').then((m) => m.InListPage),
+    data: { description: LIST_TO_IN.description },
   },
   {
     path: 'about',
