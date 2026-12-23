@@ -1,0 +1,71 @@
+<app-tool-page [tool]="tool">
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <label class="flex items-center gap-2 font-bold text-ink-700">
+      Database
+      <select
+        class="rounded-lg border-2 border-ink-200 bg-white px-3 py-2"
+        (change)="open($any($event.target).value)"
+      >
+        @for (d of databases; track d.id) {
+          <option [value]="d.id" [selected]="d.id === database().id">{{ d.label }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="font-bold text-cobalt hover:underline" (click)="reset()">
+      Reset database
+    </button>
+    <button type="button" class="font-bold text-cobalt hover:underline" (click)="share()">
+      Copy share link
+    </button>
+    <p class="text-ink-700" role="status">{{ notice() }}</p>
+  </div>
+
+  <div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <div class="min-w-0">
+      <div class="overflow-hidden rounded-xl bg-ink-950">
+        <div class="flex items-center justify-between gap-3 px-4 py-3">
+          <p class="font-mono text-sm text-ink-200">
+            {{ status() }}
+          </p>
+          <div class="flex gap-2">
+            @if (running()) {
+              <button
+                type="button"
+                class="btn bg-white py-2 text-ink-950 hover:bg-ink-100"
+                (click)="stop()"
+              >
+                Stop
+              </button>
+            }
+            <button
+              type="button"
+              class="btn bg-highlight py-2 text-ink-950 hover:bg-[#ffd633]"
+              [disabled]="running()"
+              (click)="run()"
+            >
+              {{ running() ? 'Running' : 'Run' }}
+              <kbd class="hidden rounded bg-ink-950/10 px-1.5 font-mono text-xs sm:inline"
+                >Ctrl ↵</kbd
+              >
+            </button>
+          </div>
+        </div>
+        <app-sql-editor
+          label="SQL editor"
+          [value]="sql()"
+          [schema]="schemaMap()"
+          [error]="error()"
+          (valueChange)="sql.set($event)"
+          (run)="run()"
+        />
+      </div>
+      <app-run-output class="mt-4 block" [results]="results()" [error]="error()" />
+    </div>
+
+    <aside class="min-w-0" aria-labelledby="tables-heading">
+      <h2 id="tables-heading" class="text-xl font-extrabold">Tables</h2>
+      <p class="mb-3 mt-1 text-sm text-ink-700">{{ database().about }}</p>
+      <app-schema-browser [tables]="tables()" (insert)="editor()?.insert($event)" />
+    </aside>
+  </div>
+</app-tool-page>

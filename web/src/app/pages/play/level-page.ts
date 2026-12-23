@@ -1,8 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { findLevel } from '../../content/chapter-1';
-import { SITE_NAME } from '../../core/seo-title-strategy';
+import { PageMeta, SITE_NAME } from '../../core/page-meta';
 import { PageMissing } from '../../shared/page-missing';
 import { SqlPuzzle } from '../../shared/sql-puzzle';
 
@@ -45,10 +44,14 @@ export class LevelPage {
   });
 
   constructor() {
-    const title = inject(Title);
+    const meta = inject(PageMeta);
     effect(() => {
       const level = this.found()?.level;
-      if (level) title.setTitle(`${level.title}: ${level.concept} | ${SITE_NAME}`);
+      if (!level) return;
+      meta.describe(
+        `${level.title}: ${level.concept} | ${SITE_NAME}`,
+        `${level.task} A free ${level.concept} puzzle on real PostgreSQL in your browser.`,
+      );
     });
   }
 }

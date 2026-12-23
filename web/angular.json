@@ -3,9 +3,7 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "schematicCollections": [
-      "angular-eslint"
-    ]
+    "schematicCollections": ["angular-eslint"]
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -20,6 +18,8 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "outputMode": "static",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -30,11 +30,15 @@
                 "glob": "{pglite.wasm,pglite.data,initdb.wasm}",
                 "input": "node_modules/@electric-sql/pglite/dist",
                 "output": "pglite"
+              },
+              {
+                "glob": "libpg-query.wasm",
+                "input": "node_modules/libpg-query/wasm",
+                "output": "."
               }
             ],
-            "styles": [
-              "src/styles.css"
-            ],
+            "styles": ["src/styles.css"],
+            "allowedCommonJsDependencies": ["papaparse", "nearley"],
             "externalDependencies": [
               "node:module",
               "node:fs",
@@ -91,10 +95,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html"
-            ]
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
           }
         }
       }

@@ -4,6 +4,8 @@ export type Cell = string | number | boolean | null;
 export interface QueryResult {
   columns: string[];
   rows: Cell[][];
+  /** PostgreSQL's type id for each column. */
+  typeIds?: number[];
   /** Rows the statement returned before truncation. */
   rowCount: number;
   /** True when more rows existed than were sent back. */

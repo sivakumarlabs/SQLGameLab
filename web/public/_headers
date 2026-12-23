@@ -1,6 +1,5 @@
 # Response headers for Cloudflare static hosting. See docs/hosting.md.
-# Cache-Control is left at Cloudflare's default (revalidate every time): with single-page routing,
-# a missing old chunk returns index.html, and a long cache time would keep that wrong answer.
+# Cache-Control is left at Cloudflare's default (revalidate every time).
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

@@ -1,9 +1,8 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { DATASETS } from '../../content/datasets';
 import { TOPICS, findDrill } from '../../content/drills';
-import { SITE_NAME } from '../../core/seo-title-strategy';
+import { PageMeta, SITE_NAME } from '../../core/page-meta';
 import { PageMissing } from '../../shared/page-missing';
 import { SqlPuzzle } from '../../shared/sql-puzzle';
 
@@ -53,10 +52,14 @@ export class DrillPage {
   );
 
   constructor() {
-    const title = inject(Title);
+    const meta = inject(PageMeta);
     effect(() => {
       const drill = this.found()?.drill;
-      if (drill) title.setTitle(`${drill.title}: ${drill.concept} drill | ${SITE_NAME}`);
+      if (!drill) return;
+      meta.describe(
+        `${drill.title}: ${drill.concept} drill | ${SITE_NAME}`,
+        `${drill.task} A free ${drill.difficulty} SQL exercise with hints and row-by-row feedback.`,
+      );
     });
   }
 }

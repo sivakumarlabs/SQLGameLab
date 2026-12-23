@@ -46,14 +46,36 @@ export class SqlEngine implements OnDestroy {
 
   /**
    * Runs learner SQL. Changes are rolled back after each run unless `persist` is set; a persisted
-   * change makes the next `load` reload its seed.
+   * change makes the next `load` reload its seed. `maxRows` limits the rows sent back.
    */
-  async run(sql: string, persist = false): Promise<RunOutcome> {
+  async run(sql: string, persist = false, maxRows?: number): Promise<RunOutcome> {
     if (persist) this.loadedSeed = null;
-    const res = await this.send({ type: 'run', sql, persist });
+    const res = await this.send({ type: 'run', sql, persist, maxRows });
     if (res.type === 'result') return res.outcome;
     if (res.type === 'failed') return { ok: false, error: res.error };
     return { ok: false, error: { message: 'Unexpected reply from the SQL engine.' } };
+  }
+
+  /** Creates a table and fills it from CSV rows. Returns the error when it fails. */
+  async importTable(table: string, createSql: string, rows: Blob): Promise<SqlError | null> {
+    this.loadedSeed = null;
+    const res = await this.send({ type: 'import', table, createSql, rows });
+    return res.type === 'failed' ? res.error : null;
+  }
+
+  /**
+   * Shuts PostgreSQL down, which is the only way to end a query that runs too long. Waiting calls
+   * fail, and the next call starts an empty database.
+   */
+  stop(): void {
+    this.worker?.terminate();
+    this.worker = null;
+    this.loadedSeed = null;
+    this.status.set('idle');
+    for (const [id, p] of this.pending) {
+      p.resolve({ id, type: 'failed', error: { message: 'Stopped.' } });
+    }
+    this.pending.clear();
   }
 
   ngOnDestroy(): void {

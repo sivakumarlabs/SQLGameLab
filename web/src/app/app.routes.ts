@@ -1,4 +1,15 @@
 import { Routes } from '@angular/router';
+import {
+  CSV_TO_SQL,
+  EXCEL_TO_SQL,
+  JSON_TO_SQL,
+  LIST_TO_IN,
+  POSTGRESQL_EDITOR,
+  QUERY_FILES,
+  SQL_FORMATTER,
+  SQL_MINIFIER,
+  SQL_SYNTAX_CHECKER,
+} from './content/tools';
 
 export const routes: Routes = [
   {
@@ -76,6 +87,69 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'tools',
+    title: 'Free SQL tools',
+    loadComponent: () => import('./pages/tools/tool-list').then((m) => m.ToolList),
+    data: {
+      description:
+        'Free online SQL tools: query CSV and Excel files, run PostgreSQL, format and check SQL, and convert data. They run in your browser, so nothing is uploaded.',
+    },
+  },
+  {
+    path: `tools/${QUERY_FILES.slug}`,
+    title: QUERY_FILES.title,
+    loadComponent: () => import('./pages/tools/query-page').then((m) => m.QueryPage),
+    data: { description: QUERY_FILES.description },
+  },
+  {
+    path: `tools/${POSTGRESQL_EDITOR.slug}`,
+    title: POSTGRESQL_EDITOR.title,
+    loadComponent: () => import('./pages/tools/editor-page').then((m) => m.EditorPage),
+    data: { description: POSTGRESQL_EDITOR.description },
+  },
+  {
+    path: `tools/${SQL_FORMATTER.slug}`,
+    title: SQL_FORMATTER.title,
+    loadComponent: () => import('./pages/tools/formatter-page').then((m) => m.FormatterPage),
+    data: { description: SQL_FORMATTER.description },
+  },
+  {
+    path: `tools/${SQL_SYNTAX_CHECKER.slug}`,
+    title: SQL_SYNTAX_CHECKER.title,
+    loadComponent: () => import('./pages/tools/checker-page').then((m) => m.CheckerPage),
+    data: { description: SQL_SYNTAX_CHECKER.description },
+  },
+  {
+    path: `tools/${SQL_MINIFIER.slug}`,
+    title: SQL_MINIFIER.title,
+    loadComponent: () => import('./pages/tools/minifier-page').then((m) => m.MinifierPage),
+    data: { description: SQL_MINIFIER.description },
+  },
+  {
+    path: `tools/${CSV_TO_SQL.slug}`,
+    title: CSV_TO_SQL.title,
+    loadComponent: () => import('./pages/tools/csv-page').then((m) => m.CsvPage),
+    data: { description: CSV_TO_SQL.description },
+  },
+  {
+    path: `tools/${EXCEL_TO_SQL.slug}`,
+    title: EXCEL_TO_SQL.title,
+    loadComponent: () => import('./pages/tools/excel-page').then((m) => m.ExcelPage),
+    data: { description: EXCEL_TO_SQL.description },
+  },
+  {
+    path: `tools/${JSON_TO_SQL.slug}`,
+    title: JSON_TO_SQL.title,
+    loadComponent: () => import('./pages/tools/json-page').then((m) => m.JsonPage),
+    data: { description: JSON_TO_SQL.description },
+  },
+  {
+    path: `tools/${LIST_TO_IN.slug}`,
+    title: LIST_TO_IN.title,
+    loadComponent: () => import('./pages/tools/in-list-page').then((m) => m.InListPage),
+    data: { description: LIST_TO_IN.description },
+  },
+  {
     path: 'about',
     title: 'About',
     loadComponent: () => import('./pages/about/about').then((m) => m.About),
@@ -119,8 +193,16 @@ export const routes: Routes = [
     },
   },
   {
+    // The build saves this page as 404.html, which hosting serves for unknown addresses.
+    path: 'not-found',
+    title: 'Page not found',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+    data: { noindex: true },
+  },
+  {
     path: '**',
     title: 'Page not found',
+    data: { noindex: true },
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
   },
 ];

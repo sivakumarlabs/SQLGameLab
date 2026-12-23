@@ -13,12 +13,47 @@ export const pgliteParsers: NonNullable<PGliteOptions['parsers']> = Object.fromE
 );
 
 type Db = Pick<PGlite, 'exec'>;
+type ImportDb = Pick<PGlite, 'exec' | 'query'>;
+
+const DROP_EVERY_SCHEMA = `
+DO $$
+DECLARE name text;
+BEGIN
+  FOR name IN
+    SELECT nspname FROM pg_namespace
+    WHERE nspname NOT LIKE 'pg\\_%' AND nspname <> 'information_schema'
+  LOOP
+    EXECUTE format('DROP SCHEMA %I CASCADE', name);
+  END LOOP;
+END $$;
+CREATE SCHEMA public;`;
 
 /** Drops everything the learner or a previous level created, then loads a level's seed SQL. */
 export async function resetDatabase(db: Db, seedSql: string): Promise<void> {
-  await db.exec('DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;');
+  // A transaction, role or setting left behind by earlier SQL would otherwise break the reload.
+  await db.exec('ROLLBACK');
+  await db.exec('DISCARD ALL');
+  await db.exec(DROP_EVERY_SCHEMA);
   if (seedSql.trim()) {
     await db.exec(seedSql);
+  }
+}
+
+/** Creates a table and fills it from CSV rows. Leaves no table behind when a row is refused. */
+export async function importTable(
+  db: ImportDb,
+  table: string,
+  createSql: string,
+  rows: Blob,
+): Promise<void> {
+  // Ends a transaction the visitor left open. A failed one would refuse the new table.
+  await db.exec('COMMIT');
+  await db.exec(createSql);
+  try {
+    await db.query(`COPY ${table} FROM '/dev/blob' WITH (FORMAT csv)`, [], { blob: rows });
+  } catch (err) {
+    await db.exec(`DROP TABLE ${table}`);
+    throw err;
   }
 }
 
@@ -74,6 +109,7 @@ function toResult(
   const columns = r.fields.map((f) => f.name);
   const result: QueryResult = {
     columns,
+    typeIds: r.fields.map((f) => f.dataTypeID),
     rows: allRows.slice(0, maxRows).map((row) => row.map(toCell)),
     rowCount: allRows.length,
     truncated: allRows.length > maxRows,

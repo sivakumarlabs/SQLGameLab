@@ -6,8 +6,10 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist/sqlgamelab/browser",
-    // Deep links such as /play/c1-01 load index.html and the Angular router takes over.
-    "not_found_handling": "single-page-application",
+    // Every page is a saved HTML file. Unknown addresses get 404.html with a real 404 status.
+    "not_found_handling": "404-page",
+    // /practice serves practice/index.html without redirecting to /practice/.
+    "html_handling": "drop-trailing-slash",
   },
   // Only the domains below serve the site, not *.workers.dev copies.
   "workers_dev": false,

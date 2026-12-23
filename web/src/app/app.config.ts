@@ -1,4 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideClientHydration } from '@angular/platform-browser';
 import {
   TitleStrategy,
   provideRouter,
@@ -17,6 +18,8 @@ export const appConfig: ApplicationConfig = {
       // New pages open at the top; Back returns to where the reader was.
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
+    // Keeps the HTML saved at build time instead of drawing the page again.
+    provideClientHydration(),
     { provide: TitleStrategy, useClass: SeoTitleStrategy },
   ],
 };

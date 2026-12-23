@@ -1,0 +1,93 @@
+<app-tool-page [tool]="tool">
+  <div class="flex flex-wrap gap-x-6 gap-y-3">
+    <label class="flex items-center gap-2 font-bold text-ink-700">
+      Database
+      <select
+        class="rounded-lg border-2 border-ink-200 bg-white px-3 py-2"
+        (change)="setStyle({ language: $any($event.target).value })"
+      >
+        @for (o of languages; track o.id) {
+          <option [value]="o.id" [selected]="o.id === style().language">{{ o.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="flex items-center gap-2 font-bold text-ink-700">
+      Keywords
+      <select
+        class="rounded-lg border-2 border-ink-200 bg-white px-3 py-2"
+        (change)="setStyle({ keywordCase: $any($event.target).value })"
+      >
+        @for (o of keywordCases; track o.id) {
+          <option [value]="o.id" [selected]="o.id === style().keywordCase">{{ o.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="flex items-center gap-2 font-bold text-ink-700">
+      Indent
+      <select
+        class="rounded-lg border-2 border-ink-200 bg-white px-3 py-2"
+        (change)="setStyle({ indent: $any($event.target).value })"
+      >
+        @for (o of indents; track o.id) {
+          <option [value]="o.id" [selected]="o.id === style().indent">{{ o.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="mt-5 grid gap-6 lg:grid-cols-2">
+    <section class="min-w-0" aria-labelledby="input-heading">
+      <div class="flex min-h-11 items-center justify-between gap-3">
+        <h2 id="input-heading" class="text-xl font-extrabold">Your SQL</h2>
+        <button type="button" class="font-bold text-cobalt hover:underline" (click)="input.set('')">
+          Clear
+        </button>
+      </div>
+      <app-sql-editor
+        class="mt-2 block overflow-hidden rounded-xl bg-ink-950"
+        label="Your SQL"
+        hint="Paste your SQL here"
+        [value]="input()"
+        (valueChange)="input.set($event)"
+      />
+    </section>
+
+    <section class="min-w-0" aria-labelledby="output-heading">
+      <div class="flex min-h-11 items-center justify-between gap-3">
+        <h2 id="output-heading" class="text-xl font-extrabold">Formatted</h2>
+        <app-copy-button [text]="output()" />
+      </div>
+      @if (error(); as message) {
+        <p class="mt-2 rounded-lg border-l-4 border-redpen bg-white p-4" role="alert">
+          {{ message }}
+        </p>
+      } @else {
+        <app-sql-editor
+          class="mt-2 block overflow-hidden rounded-xl bg-ink-950"
+          label="Formatted SQL"
+          hint="The formatted SQL appears here"
+          [value]="output()"
+          [readOnly]="true"
+        />
+      }
+      <div class="mt-3 text-right">
+        @if (style().language === 'postgresql') {
+          <button
+            type="button"
+            class="mr-5 font-bold text-cobalt hover:underline"
+            (click)="sendTo(editor)"
+          >
+            Run this SQL
+          </button>
+          <button
+            type="button"
+            class="font-bold text-cobalt hover:underline"
+            (click)="sendTo(checker)"
+          >
+            Check this SQL for errors
+          </button>
+        }
+      </div>
+    </section>
+  </div>
+</app-tool-page>

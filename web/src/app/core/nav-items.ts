@@ -32,4 +32,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Daily',
     blurb: 'One new puzzle a day. Share your result.',
   },
+  {
+    path: 'tools',
+    label: 'Tools',
+    blurb: 'Query your own files, or run, format and check SQL.',
+  },
 ];

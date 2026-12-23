@@ -43,10 +43,31 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
   link in the URL hash). `playground.spec.ts` loads every template into real PostgreSQL.
 - Playground queries run with `persist: true`, so inserts stay until the design changes.
 
+## SQL tools
+
+- `content/tools.ts` holds each tool's address and page text; `shared/tool-page.ts` is the layout.
+  A new tool needs an entry there, a route, and a page in `pages/tools/`. Logic is in `core/tools/`.
+- Tools run fully in the browser. Never upload or save what a visitor pastes.
+- The CSV, Excel and JSON converters share `pages/tools/table-converter.ts`: `read-csv.ts`,
+  `read-excel.ts` and `read-json.ts` make a data table, `table-to-sql.ts` writes it for each database.
+- The query page (`pages/tools/query-page.ts`) loads files with COPY through
+  `SqlEngine.importTable()`. It keeps up to a million result rows for downloads and shows 500.
+  `describe-table.ts` writes the ready-made questions from the columns, with no AI.
+- The online editor (`pages/tools/editor-page.ts`) keeps changes between runs. Its Stop button calls
+  `SqlEngine.stop()`, which restarts PostgreSQL. Database ids in `content/editor-databases.ts` are
+  in share links: never change them.
+- The syntax checker uses `libpg-query` (PostgreSQL 18's parser). Its wasm is copied to
+  the site root, where the library looks for it. It reports positions in characters, not JavaScript string units.
+
 ## Hosting
 
 - Cloudflare Workers static assets, configured in `web/wrangler.jsonc`; headers in
   `web/public/_headers`. `staging` and `main` deploy on push. Details: `docs/hosting.md`.
+- `npm run build` saves every page as HTML (`outputMode: static`), then
+  `scripts/finish-static-site.mjs` adds `404.html` and `sitemap.xml`. Unknown addresses return a
+  real 404, so a new route with a parameter must list its values in `app/app.routes.server.ts`.
+- Pages are first drawn in Node at build time, then hydrated. Use `afterNextRender` or
+  `afterRenderEffect` for anything that needs a browser (workers, storage, today's date).
 - Static files only: never add a Worker script, storage binding or paid Cloudflare feature
   without Siva's approval. Every built file must stay under 25 MiB.
 
@@ -55,7 +76,8 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
 - Standalone components only, no NgModules. Use signals and `input()`/`output()`.
 - Inline templates for small components; move to `.html` when a template passes about 80 lines.
 - One folder per route under `src/app/pages/`. Shared logic in `src/app/core/`.
-- Every route sets `title` and `data.description` for SEO.
+- Every route sets `title` and `data.description` for SEO. Pages with a parameter also call
+  `PageMeta.describe` with text about the item.
 - Tailwind utility classes; brand colours are defined in `src/styles.css` under `@theme`.
 - Accessibility: semantic elements, labels, keyboard support. ESLint template accessibility rules
   must pass.

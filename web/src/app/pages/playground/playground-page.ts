@@ -1,10 +1,11 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { PlaygroundStore } from '../../core/playground/playground-store';
 import { TEMPLATES } from '../../core/playground/templates';
 import { readSchema, toSchemaMap } from '../../core/sql/schema';
 import { SqlEngine } from '../../core/sql/sql-engine';
 import type { QueryResult, SqlError } from '../../core/sql/sql-types';
-import { ResultTable } from '../../shared/result-table';
+import { RunOutput } from '../../shared/run-output';
 import { SchemaMap, SqlEditor } from '../../shared/sql-editor';
 import { ConnectForm } from './connect-form';
 import { ErCanvas } from './er-canvas';
@@ -14,12 +15,13 @@ type Tab = 'design' | 'sql' | 'query';
 
 @Component({
   selector: 'app-playground-page',
-  imports: [ErCanvas, TableEditor, ConnectForm, SqlEditor, ResultTable],
+  imports: [ErCanvas, TableEditor, ConnectForm, SqlEditor, RunOutput],
   templateUrl: './playground-page.html',
 })
 export class PlaygroundPage implements OnInit {
   protected readonly store = inject(PlaygroundStore);
   private readonly engine = inject(SqlEngine);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly templates = TEMPLATES;
   protected readonly tab = signal<Tab>('design');
@@ -34,7 +36,7 @@ export class PlaygroundPage implements OnInit {
   private applied: string | null = null;
 
   ngOnInit(): void {
-    if (this.store.loadFromHash(location.hash)) {
+    if (this.store.loadFromHash(this.document.location.hash)) {
       this.flash('Loaded the shared schema. Your previous design is one Undo away.');
       history.replaceState(null, '', location.pathname);
     }
