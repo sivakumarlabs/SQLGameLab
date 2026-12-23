@@ -30,6 +30,11 @@
                 "glob": "{pglite.wasm,pglite.data,initdb.wasm}",
                 "input": "node_modules/@electric-sql/pglite/dist",
                 "output": "pglite"
+              },
+              {
+                "glob": "libpg-query.wasm",
+                "input": "node_modules/libpg-query/wasm",
+                "output": "."
               }
             ],
             "styles": ["src/styles.css"],

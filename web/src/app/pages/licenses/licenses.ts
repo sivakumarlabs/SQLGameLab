@@ -46,6 +46,18 @@ export class Licenses {
     },
     { name: 'Angular', url: 'https://angular.dev', use: 'web framework', license: 'MIT' },
     { name: 'CodeMirror', url: 'https://codemirror.net', use: 'SQL editor', license: 'MIT' },
+    {
+      name: 'SQL Formatter',
+      url: 'https://github.com/sql-formatter-org/sql-formatter',
+      use: 'formats SQL',
+      license: 'MIT',
+    },
+    {
+      name: 'libpg-query',
+      url: 'https://github.com/constructive-io/libpg-query-node',
+      use: "PostgreSQL's parser, used by the syntax checker",
+      license: 'MIT',
+    },
     { name: 'RxJS', url: 'https://rxjs.dev', use: 'used by Angular', license: 'Apache-2.0' },
     { name: 'Tailwind CSS', url: 'https://tailwindcss.com', use: 'styling', license: 'MIT' },
     {
