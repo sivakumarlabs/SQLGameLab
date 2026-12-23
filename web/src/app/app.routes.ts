@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { SQL_FORMATTER, SQL_MINIFIER, SQL_SYNTAX_CHECKER } from './content/tools';
 
 export const routes: Routes = [
   {
@@ -74,6 +75,33 @@ export const routes: Routes = [
     data: {
       description: 'One SQL puzzle a day, the same for everyone. Solve it and share your result.',
     },
+  },
+  {
+    path: 'tools',
+    title: 'Free SQL tools',
+    loadComponent: () => import('./pages/tools/tool-list').then((m) => m.ToolList),
+    data: {
+      description:
+        'Free online SQL tools: format or minify SQL and check PostgreSQL syntax. They run in your browser, so nothing is uploaded.',
+    },
+  },
+  {
+    path: `tools/${SQL_FORMATTER.slug}`,
+    title: SQL_FORMATTER.title,
+    loadComponent: () => import('./pages/tools/formatter-page').then((m) => m.FormatterPage),
+    data: { description: SQL_FORMATTER.description },
+  },
+  {
+    path: `tools/${SQL_SYNTAX_CHECKER.slug}`,
+    title: SQL_SYNTAX_CHECKER.title,
+    loadComponent: () => import('./pages/tools/checker-page').then((m) => m.CheckerPage),
+    data: { description: SQL_SYNTAX_CHECKER.description },
+  },
+  {
+    path: `tools/${SQL_MINIFIER.slug}`,
+    title: SQL_MINIFIER.title,
+    loadComponent: () => import('./pages/tools/minifier-page').then((m) => m.MinifierPage),
+    data: { description: SQL_MINIFIER.description },
   },
   {
     path: 'about',

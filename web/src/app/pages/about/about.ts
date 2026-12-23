@@ -32,6 +32,7 @@ import { TextPage } from '../../shared/text-page';
           <a routerLink="/playground">Use the playground.</a> Design tables, connect them on a
           diagram and query your own schema.
         </li>
+        <li><a routerLink="/tools">Use the SQL tools.</a> Format SQL or find a syntax error.</li>
       </ul>
 
       <h2>What makes it different</h2>

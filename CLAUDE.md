@@ -43,6 +43,14 @@ playground. Real PostgreSQL runs in the browser via PGlite. License: AGPL-3.0.
   link in the URL hash). `playground.spec.ts` loads every template into real PostgreSQL.
 - Playground queries run with `persist: true`, so inserts stay until the design changes.
 
+## SQL tools
+
+- `content/tools.ts` holds each tool's address and page text; `shared/tool-page.ts` is the layout.
+  A new tool needs an entry there, a route, and a page in `pages/tools/`. Logic is in `core/tools/`.
+- Tools run fully in the browser. Never upload or save what a visitor pastes.
+- The syntax checker uses `libpg-query` (PostgreSQL 18's parser). Its wasm is copied to
+  the site root, where the library looks for it. It reports positions in characters, not JavaScript string units.
+
 ## Hosting
 
 - Cloudflare Workers static assets, configured in `web/wrangler.jsonc`; headers in

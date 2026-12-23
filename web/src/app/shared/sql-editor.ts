@@ -61,6 +61,8 @@ export class SqlEditor implements OnDestroy {
   readonly schema = input<SchemaMap>({});
   readonly error = input<SqlError | null>(null);
   readonly label = input('SQL editor');
+  /** Shown while the editor is empty. */
+  readonly hint = input('Write a query, then press Ctrl+Enter');
   /** Show text without letting the learner change it. */
   readonly readOnly = input(false);
 
@@ -146,7 +148,7 @@ export class SqlEditor implements OnDestroy {
           linter(null),
           syntaxHighlighting(highlight),
           theme,
-          placeholder('Write a query, then press Ctrl+Enter'),
+          placeholder(this.hint()),
           EditorView.contentAttributes.of({ 'aria-label': this.label() }),
           EditorState.readOnly.of(this.readOnly()),
           EditorView.updateListener.of((u) => {
