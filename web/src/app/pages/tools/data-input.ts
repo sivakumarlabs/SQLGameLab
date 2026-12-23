@@ -69,7 +69,9 @@ export class DataInput {
       const text = await file.text();
       // Excel files and other binary formats hold bytes that text never does.
       if (text.includes('\0')) {
-        this.problem.set('That is not a text file. In Excel, use Save As and pick CSV first.');
+        this.problem.set(
+          'That is not a text file. For Excel files, use the Excel to SQL converter.',
+        );
         return;
       }
       this.problem.set('');

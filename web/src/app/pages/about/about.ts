@@ -33,8 +33,8 @@ import { TextPage } from '../../shared/text-page';
           diagram and query your own schema.
         </li>
         <li>
-          <a routerLink="/tools">Use the SQL tools.</a> Run PostgreSQL, format SQL, find a syntax
-          error or turn CSV into a table.
+          <a routerLink="/tools">Use the SQL tools.</a> Query CSV and Excel files, run PostgreSQL,
+          format SQL or find a syntax error.
         </li>
       </ul>
 

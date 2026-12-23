@@ -1,5 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, input, linkedSignal, model, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, model, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { QUERY_FILES } from '../../content/tools';
+import { saveFile } from '../../core/save-file';
+import { DataDraft } from '../../core/tools/data-draft';
 import { COLUMN_KINDS, ColumnKind, DataColumn, ReadOutcome } from '../../core/tools/data-table';
 import {
   SQL_TARGETS,
@@ -7,23 +11,24 @@ import {
   canBeKey,
   cleanName,
   columnNames,
-  quoteName,
   tableToSql,
 } from '../../core/tools/table-to-sql';
 import { CopyButton } from '../../shared/copy-button';
 import { SqlEditor } from '../../shared/sql-editor';
-import { TrySql } from './try-sql';
 
 /** The editor stays quick by showing only this much of a long script. */
 const SHOWN_CHARACTERS = 60_000;
 
-/** Turns rows that were read from a file into SQL. Used by CSV to SQL and JSON to SQL. */
+/** Turns rows that were read from a file into SQL. Used by the CSV, Excel and JSON converters. */
 @Component({
   selector: 'app-table-converter',
-  imports: [CopyButton, DecimalPipe, SqlEditor, TrySql],
+  imports: [CopyButton, DecimalPipe, SqlEditor],
   templateUrl: './table-converter.html',
 })
 export class TableConverter {
+  private readonly draft = inject(DataDraft);
+  private readonly router = inject(Router);
+
   readonly source = input.required<ReadOutcome>();
   readonly tableName = model.required<string>();
 
@@ -67,30 +72,32 @@ export class TableConverter {
       ? sql.slice(0, sql.lastIndexOf('\n', SHOWN_CHARACTERS))
       : sql;
   });
-  protected readonly postgresSql = computed(() => this.write('postgresql', true));
-  protected readonly postgresName = computed(() =>
-    quoteName(cleanName(this.tableName()) || 'my_table', 'postgresql'),
-  );
 
   protected setKind(index: number, kind: ColumnKind): void {
     this.columns.update((all) => all.map((c, i) => (i === index ? { ...c, kind } : c)));
   }
 
   protected download(): void {
-    const url = URL.createObjectURL(new Blob([this.sql()], { type: 'text/sql' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${cleanName(this.tableName()) || 'my_table'}.sql`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const name = cleanName(this.tableName()) || 'my_table';
+    saveFile(new Blob([this.sql()], { type: 'text/sql' }), `${name}.sql`);
   }
 
-  private write(target: SqlTarget, createTable = this.createTable()): string {
+  protected query(): void {
+    this.draft.put({
+      name: this.tableName(),
+      columns: this.columns(),
+      rowCount: this.rowCount(),
+      warning: this.warning(),
+    });
+    void this.router.navigate(['/tools', QUERY_FILES.slug]);
+  }
+
+  private write(target: SqlTarget): string {
     if (this.columns().length === 0) return '';
     return tableToSql(this.columns(), {
       target,
       tableName: this.tableName(),
-      createTable,
+      createTable: this.createTable(),
       primaryKey: this.primaryKey(),
     });
   }

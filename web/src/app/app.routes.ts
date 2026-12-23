@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import {
   CSV_TO_SQL,
+  EXCEL_TO_SQL,
   JSON_TO_SQL,
   LIST_TO_IN,
   POSTGRESQL_EDITOR,
+  QUERY_FILES,
   SQL_FORMATTER,
   SQL_MINIFIER,
   SQL_SYNTAX_CHECKER,
@@ -90,8 +92,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tools/tool-list').then((m) => m.ToolList),
     data: {
       description:
-        'Free online SQL tools: run PostgreSQL, format SQL, check PostgreSQL syntax and convert CSV or JSON. They run in your browser, so nothing is uploaded.',
+        'Free online SQL tools: query CSV and Excel files, run PostgreSQL, format and check SQL, and convert data. They run in your browser, so nothing is uploaded.',
     },
+  },
+  {
+    path: `tools/${QUERY_FILES.slug}`,
+    title: QUERY_FILES.title,
+    loadComponent: () => import('./pages/tools/query-page').then((m) => m.QueryPage),
+    data: { description: QUERY_FILES.description },
   },
   {
     path: `tools/${POSTGRESQL_EDITOR.slug}`,
@@ -122,6 +130,12 @@ export const routes: Routes = [
     title: CSV_TO_SQL.title,
     loadComponent: () => import('./pages/tools/csv-page').then((m) => m.CsvPage),
     data: { description: CSV_TO_SQL.description },
+  },
+  {
+    path: `tools/${EXCEL_TO_SQL.slug}`,
+    title: EXCEL_TO_SQL.title,
+    loadComponent: () => import('./pages/tools/excel-page').then((m) => m.ExcelPage),
+    data: { description: EXCEL_TO_SQL.description },
   },
   {
     path: `tools/${JSON_TO_SQL.slug}`,

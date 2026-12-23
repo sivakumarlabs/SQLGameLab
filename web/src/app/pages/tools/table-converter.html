@@ -110,5 +110,20 @@
     }
   </section>
 
-  <app-try-sql class="mt-10 block" [setupSql]="postgresSql()" [tableName]="postgresName()" />
+  <section
+    class="mt-10 rounded-xl border-2 border-ink-200 bg-white p-5"
+    aria-labelledby="ask-heading"
+  >
+    <h2 id="ask-heading" class="text-xl font-extrabold">Query your data here</h2>
+    <p class="mt-1 text-ink-700">
+      Open these rows in PostgreSQL inside your browser, then filter, total or join them.
+    </p>
+    <button
+      type="button"
+      class="btn mt-3 bg-highlight text-ink-950 hover:bg-[#ffd633]"
+      (click)="query()"
+    >
+      Query this data
+    </button>
+  </section>
 }
