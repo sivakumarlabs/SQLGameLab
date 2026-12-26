@@ -9,7 +9,10 @@ import {
   SQL_FORMATTER,
   SQL_MINIFIER,
   SQL_SYNTAX_CHECKER,
+  SQL_TO_ER_DIAGRAM,
+  EXPLAIN_VIEWER,
 } from './content/tools';
+import { TOPICS } from './content/topics';
 
 export const routes: Routes = [
   {
@@ -23,7 +26,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/play/chapter-map').then((m) => m.ChapterMap),
     data: {
       description:
-        'Learn SELECT, WHERE, ORDER BY and more by solving a harbor mystery on real PostgreSQL in your browser.',
+        'Learn SELECT, WHERE, JOIN and more by solving a harbor mystery on real PostgreSQL in your browser.',
     },
   },
   {
@@ -44,6 +47,13 @@ export const routes: Routes = [
         'Free SQL practice exercises by topic, from SELECT to window functions, with row-by-row feedback on every answer.',
     },
   },
+  // One page per topic, listed before the drill route so /practice/joins is not read as a drill.
+  ...TOPICS.map((topic) => ({
+    path: `practice/${topic.slug}`,
+    title: topic.pageTitle,
+    loadComponent: () => import('./pages/practice/practice-list').then((m) => m.PracticeList),
+    data: { description: topic.description, topic: topic.id },
+  })),
   {
     path: 'practice/:drillId',
     title: 'Practice drill',
@@ -106,6 +116,18 @@ export const routes: Routes = [
     title: POSTGRESQL_EDITOR.title,
     loadComponent: () => import('./pages/tools/editor-page').then((m) => m.EditorPage),
     data: { description: POSTGRESQL_EDITOR.description },
+  },
+  {
+    path: `tools/${SQL_TO_ER_DIAGRAM.slug}`,
+    title: SQL_TO_ER_DIAGRAM.title,
+    loadComponent: () => import('./pages/tools/er-diagram-page').then((m) => m.ErDiagramPage),
+    data: { description: SQL_TO_ER_DIAGRAM.description },
+  },
+  {
+    path: `tools/${EXPLAIN_VIEWER.slug}`,
+    title: EXPLAIN_VIEWER.title,
+    loadComponent: () => import('./pages/tools/explain-page').then((m) => m.ExplainPage),
+    data: { description: EXPLAIN_VIEWER.description },
   },
   {
     path: `tools/${SQL_FORMATTER.slug}`,

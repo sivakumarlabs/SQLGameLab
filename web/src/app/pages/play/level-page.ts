@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { findLevel } from '../../content/chapter-1';
+import { findLevel, nextStoryLevel } from '../../content/chapters';
 import { PageMeta, SITE_NAME } from '../../core/page-meta';
 import { PageMissing } from '../../shared/page-missing';
 import { SqlPuzzle } from '../../shared/sql-puzzle';
@@ -18,10 +18,18 @@ import { SqlPuzzle } from '../../shared/sql-puzzle';
         </nav>
         <a
           puzzleNext
-          [routerLink]="nextLevel() ? ['/play', nextLevel()!.id] : '/play'"
+          [routerLink]="next() ? ['/play', next()!.level.id] : '/play'"
           class="btn bg-ink-900 text-white hover:bg-ink-800"
         >
-          {{ nextLevel() ? 'Next level: ' + nextLevel()!.title : 'Back to the chapter' }}
+          @if (next(); as n) {
+            {{
+              n.chapter === f.chapter
+                ? 'Next level: ' + n.level.title
+                : 'Next chapter: ' + n.chapter.title
+            }}
+          } @else {
+            Back to the story
+          }
         </a>
       </app-sql-puzzle>
     } @else {
@@ -38,9 +46,10 @@ export class LevelPage {
   readonly levelId = input.required<string>();
 
   protected readonly found = computed(() => findLevel(this.levelId()));
-  protected readonly nextLevel = computed(() => {
-    const f = this.found();
-    return f ? (f.chapter.levels[f.index + 1] ?? null) : null;
+  /** The next level of the story, which may open the next chapter. */
+  protected readonly next = computed(() => {
+    const level = nextStoryLevel(this.levelId());
+    return level ? findLevel(level.id) : null;
   });
 
   constructor() {

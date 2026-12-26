@@ -1,12 +1,12 @@
 import type { Chapter } from '../core/levels/level';
 
 /**
- * Chapter 1: The Dark Lighthouse. Single-table queries: SELECT, WHERE, ORDER BY, LIMIT,
+ * Chapter 1: The Missing Lens. Single-table queries: SELECT, WHERE, ORDER BY, LIMIT,
  * DISTINCT, LIKE and NULL. Story, places and people are original to SQLGameLab.
  */
 export const CHAPTER_1: Chapter = {
   id: 'c1',
-  title: 'The Dark Lighthouse',
+  title: 'The Missing Lens',
   intro:
     'On the foggy night of 14 March, the great lens of the Port Lumen lighthouse vanished. ' +
     'You are the new clerk at the Harbor Records Office. The records hold the answer, ' +
@@ -228,19 +228,7 @@ INSERT INTO crew VALUES
         'WHERE departed_on IS NULL',
       ],
       takeaway:
-        'NULL means "unknown", so test it with IS NULL or IS NOT NULL. Ship 2, the Grey Gull, fits every clue. It waits at berth C3. Chapter 2 will connect the tables to prove it.',
+        'NULL means "unknown", so test it with IS NULL or IS NOT NULL. Ship 2, the Grey Gull, fits every clue. It waits at berth C3. Chapter 2 joins the tables to prove it.',
     },
   ],
 };
-
-export const CHAPTERS: Chapter[] = [CHAPTER_1];
-
-export function findLevel(levelId: string) {
-  for (const chapter of CHAPTERS) {
-    const index = chapter.levels.findIndex((l) => l.id === levelId);
-    if (index >= 0) {
-      return { chapter, level: chapter.levels[index]!, index };
-    }
-  }
-  return null;
-}

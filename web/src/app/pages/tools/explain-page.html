@@ -1,0 +1,234 @@
+<app-tool-page [tool]="tool">
+  <section aria-labelledby="plan-heading">
+    <div class="flex min-h-11 items-center justify-between gap-3">
+      <h2 id="plan-heading" class="text-xl font-extrabold">
+        <label for="plan-input">Your EXPLAIN output</label>
+      </h2>
+      <button type="button" class="font-bold text-cobalt hover:underline" (click)="plan.set('')">
+        Clear
+      </button>
+    </div>
+    <textarea
+      id="plan-input"
+      class="mt-2 block h-56 w-full resize-y rounded-xl bg-ink-950 p-4 font-mono text-[13px] leading-relaxed text-ink-50 placeholder:text-ink-400"
+      spellcheck="false"
+      wrap="off"
+      placeholder="Paste the output of EXPLAIN (ANALYZE, BUFFERS) your query, in text or JSON format"
+      [value]="plan()"
+      (input)="plan.set($any($event.target).value)"
+    ></textarea>
+
+    <details class="mt-3 rounded-xl border-2 border-ink-100 bg-white">
+      <summary class="cursor-pointer px-4 py-3 font-bold text-ink-900">
+        No plan at hand? Run a query on a sample database
+      </summary>
+      <div class="border-t border-ink-100 p-4">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <label class="flex items-center gap-2 font-bold text-ink-700">
+            Database
+            <select
+              class="rounded-lg border-2 border-ink-200 bg-white px-3 py-2"
+              (change)="pickDatabase($any($event.target).value)"
+            >
+              @for (db of databases; track db.id) {
+                <option [value]="db.id" [selected]="db === database()">{{ db.label }}</option>
+              }
+            </select>
+          </label>
+          <p class="text-sm text-ink-500">{{ database().about }}</p>
+        </div>
+        <app-sql-editor
+          class="mt-3 block overflow-hidden rounded-xl bg-ink-950"
+          label="Query to explain"
+          hint="Write one query, then press Ctrl+Enter"
+          [value]="query()"
+          (valueChange)="query.set($event)"
+          (run)="explain()"
+        />
+        <div class="mt-3 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            class="btn bg-cobalt text-white hover:bg-cobalt-dark disabled:opacity-60"
+            [disabled]="running()"
+            (click)="explain()"
+          >
+            {{ running() ? 'Running…' : 'Run EXPLAIN ANALYZE' }}
+          </button>
+          <p class="text-sm text-ink-500">
+            The sample tables are small, so their plans are simple and fast. Changes are rolled
+            back.
+          </p>
+        </div>
+        @if (runError()) {
+          <p class="mt-3 rounded-lg border-l-4 border-redpen bg-paper p-3" role="alert">
+            {{ runError() }}
+          </p>
+        }
+      </div>
+    </details>
+  </section>
+
+  <section class="mt-8" aria-labelledby="report-heading" aria-live="polite">
+    <h2 id="report-heading" class="text-xl font-extrabold">The plan, step by step</h2>
+
+    @if (reading(); as r) {
+      @if (!r.ok) {
+        <p class="mt-3 rounded-lg border-l-4 border-redpen bg-white p-4">{{ r.message }}</p>
+      }
+    } @else {
+      <p class="mt-3 p-4 text-ink-500">Paste a plan to see it here.</p>
+    }
+
+    @if (report(); as rep) {
+      <dl class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl border-2 border-ink-100 bg-white p-3">
+          <dt class="text-sm text-ink-500">Execution time</dt>
+          <dd class="font-display text-2xl font-extrabold">
+            {{ rep.totalMs !== undefined ? ms(rep.totalMs) : '–' }}
+          </dd>
+        </div>
+        <div class="rounded-xl border-2 border-ink-100 bg-white p-3">
+          <dt class="text-sm text-ink-500">Planning time</dt>
+          <dd class="font-display text-2xl font-extrabold">
+            {{ rep.planningMs !== undefined ? ms(rep.planningMs) : '–' }}
+          </dd>
+        </div>
+        <div class="rounded-xl border-2 border-ink-100 bg-white p-3">
+          <dt class="text-sm text-ink-500">Steps</dt>
+          <dd class="font-display text-2xl font-extrabold">{{ rep.steps.length }}</dd>
+        </div>
+        <div class="rounded-xl border-2 border-ink-100 bg-white p-3">
+          <dt class="text-sm text-ink-500">Things to look at</dt>
+          <dd class="font-display text-2xl font-extrabold">{{ warningCount() }}</dd>
+        </div>
+      </dl>
+
+      @if (!rep.analyzed) {
+        <p class="mt-3 rounded-lg border-l-4 border-highlight bg-white p-4">
+          This plan has estimates only. Run <code>EXPLAIN (ANALYZE, BUFFERS)</code> to see real
+          times and row counts. Until then, the bars show each step's share of the estimated cost.
+        </p>
+      } @else if (!rep.timed) {
+        <p class="mt-3 rounded-lg border-l-4 border-highlight bg-white p-4">
+          This plan was run with timing off, so the bars show each step's share of the estimated
+          cost.
+        </p>
+      }
+      @if (rep.slowest; as slow) {
+        <p class="mt-3 rounded-lg border-l-4 border-ink-900 bg-highlight-soft p-4">
+          <strong>Start with {{ slow.node.label }}:</strong>
+          {{ rep.timed ? 'it takes' : 'it is estimated at' }} {{ percent(slow.share) }} of the
+          {{ rep.timed ? 'time' : 'cost' }}.
+        </p>
+      }
+
+      <ol class="mt-4 space-y-1.5" aria-label="Plan steps">
+        @for (step of rep.steps; track step.id) {
+          @let parts = splitLabel(step);
+          @let slow = step === rep.slowest;
+          <li [style.margin-left.rem]="step.depth * 1.5">
+            <details
+              class="group rounded-lg border-2 bg-white"
+              [class.border-ink-900]="slow"
+              [class.border-ink-100]="!slow"
+              [open]="step.warnings.length > 0"
+            >
+              <summary
+                class="relative cursor-pointer list-none overflow-hidden rounded-md px-3 py-2"
+              >
+                <span
+                  class="absolute inset-y-0 left-0"
+                  [class]="slow ? 'bg-highlight' : 'bg-highlight-soft'"
+                  [style.width.%]="step.share * 100"
+                  aria-hidden="true"
+                ></span>
+                <span class="relative flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span
+                    class="text-ink-500 transition-transform group-open:rotate-90"
+                    aria-hidden="true"
+                    >▸</span
+                  >
+                  <span class="min-w-0 flex-1 font-mono text-sm">
+                    @if (step.node.role) {
+                      <span class="mr-2 rounded bg-ink-900 px-1.5 py-0.5 text-xs text-white">{{
+                        step.node.role
+                      }}</span>
+                    }
+                    <strong class="text-ink-900">{{ parts[0] }}</strong><span
+                      class="text-ink-700"
+                      >{{ parts[1] }}</span
+                    >
+                  </span>
+                  <span class="text-sm text-ink-700">
+                    @if (step.node.neverExecuted) {
+                      never ran
+                    } @else if (step.node.actual) {
+                      {{ step.node.actual.rows | number: '1.0-0' }}
+                      {{ step.node.actual.rows === 1 ? 'row' : 'rows' }}
+                      @if (step.node.planRows !== undefined) {
+                        <span class="text-ink-500"
+                          >(est. {{ step.node.planRows | number: '1.0-0' }})</span
+                        >
+                      }
+                      @if (step.node.actual.loops > 1) {
+                        × {{ step.node.actual.loops | number }} loops
+                      }
+                    } @else if (step.node.planRows !== undefined) {
+                      est. {{ step.node.planRows | number: '1.0-0' }}
+                      {{ step.node.planRows === 1 ? 'row' : 'rows' }}
+                    }
+                  </span>
+                  <span class="w-28 text-right text-sm font-bold text-ink-900">
+                    @if (rep.timed && step.selfMs !== undefined) {
+                      {{ ms(step.selfMs) }}
+                    }
+                    <span class="font-normal text-ink-500">{{ percent(step.share) }}</span>
+                  </span>
+                  @if (step.warnings.length) {
+                    <span class="rounded bg-redpen px-1.5 text-xs font-bold text-white">
+                      {{ step.warnings.length }}
+                      <span class="sr-only">{{
+                        step.warnings.length === 1 ? 'thing to look at' : 'things to look at'
+                      }}</span>
+                    </span>
+                  }
+                </span>
+              </summary>
+              <div class="border-t border-ink-100 px-3 py-3 text-sm">
+                <p class="text-ink-700">{{ step.about }}</p>
+                @if (step.warnings.length) {
+                  <ul class="mt-2 space-y-1">
+                    @for (w of step.warnings; track w) {
+                      <li class="border-l-4 border-redpen pl-3 text-ink-900">{{ w }}</li>
+                    }
+                  </ul>
+                }
+                @if (
+                  step.node.actual?.loops &&
+                  step.node.actual!.loops > 1 &&
+                  step.node.actual!.totalMs !== undefined
+                ) {
+                  <p class="mt-2 text-ink-700">
+                    Ran {{ step.node.actual!.loops | number }} times, about
+                    {{ step.node.actual!.totalMs | number: '1.0-3' }} ms each, including the steps
+                    below it.
+                  </p>
+                }
+                @if (step.node.details.length) {
+                  <dl
+                    class="mt-2 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 font-mono text-[13px]"
+                  >
+                    @for (d of step.node.details; track $index) {
+                      <dt class="text-ink-500">{{ d.key }}</dt>
+                      <dd class="break-words text-ink-900">{{ d.value || '–' }}</dd>
+                    }
+                  </dl>
+                }
+              </div>
+            </details>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+</app-tool-page>
