@@ -1,0 +1,16 @@
+# Keep every text file with LF line endings, on every OS, so Prettier and the build see the
+# same bytes everywhere. Windows editors handle LF fine.
+* text=auto eol=lf
+
+# Binary files: never touch their bytes.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.wasm binary
+*.data binary
+*.xlsx binary
+*.pdf binary
