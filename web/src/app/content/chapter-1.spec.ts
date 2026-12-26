@@ -69,6 +69,21 @@ describe('chapter content', () => {
     expect(await rows('c2-10')).toEqual(['Nell Garrow']);
   });
 
+  it('chapter 3 clues point to the story the takeaways tell', async () => {
+    const chapter = CHAPTERS.find((c) => c.id === 'c3')!;
+    await resetDatabase(db, chapter.seedSql);
+    const rows = async (id: string) => {
+      const level = chapter.levels.find((l) => l.id === id)!;
+      const outcome = await runQuery(db, level.solutionSql);
+      return outcome.ok ? outcome.result.rows.map((r) => r.map(String).join(' | ')) : [];
+    };
+    expect(await rows('c3-01')).toEqual(['4']);
+    expect(await rows('c3-05')).toContain('Corvin Ashe | 140');
+    expect(await rows('c3-06')).toEqual(['lamp oil | 5']);
+    expect((await rows('c3-09'))[1]).toBe('Corvin Ashe | 6300');
+    expect(await rows('c3-10')).toEqual(["Corvin Ashe | Fennmouth | Seagull's Wake"]);
+  });
+
   it('level 1 starter query already solves level 1', async () => {
     const chapter = CHAPTERS[0]!;
     const level = chapter.levels[0]!;
