@@ -1,5 +1,5 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import { CHAPTERS } from './content/chapter-1';
+import { CHAPTERS } from './content/chapters';
 import { DRILLS } from './content/drills';
 import { QUIZZES } from './content/quizzes';
 

@@ -1,0 +1,25 @@
+import type { Chapter, Level } from '../core/levels/level';
+import { CHAPTER_1 } from './chapter-1';
+import { CHAPTER_2 } from './chapter-2';
+
+/** The story, in order. Add a new chapter here and to chapter-1.spec.ts runs it automatically. */
+export const CHAPTERS: readonly Chapter[] = [CHAPTER_1, CHAPTER_2];
+
+/** Every level of the story, in playing order. */
+export const STORY_LEVELS: readonly Level[] = CHAPTERS.flatMap((c) => c.levels);
+
+export function findLevel(levelId: string) {
+  for (const chapter of CHAPTERS) {
+    const index = chapter.levels.findIndex((l) => l.id === levelId);
+    if (index >= 0) {
+      return { chapter, level: chapter.levels[index]!, index };
+    }
+  }
+  return null;
+}
+
+/** The level that comes after this one in the story, across chapters, or null at the end. */
+export function nextStoryLevel(levelId: string): Level | null {
+  const i = STORY_LEVELS.findIndex((l) => l.id === levelId);
+  return i >= 0 ? (STORY_LEVELS[i + 1] ?? null) : null;
+}

@@ -5,10 +5,10 @@ import { DEFAULT_STYLE, FORMAT_LANGUAGES, formatSql, parseStyle } from './format
 import { checkSyntax } from './syntax-checker';
 import * as parser from 'libpg-query';
 import { minifySql } from './minify-sql';
-import { CHAPTERS } from '../../content/chapter-1';
+import { CHAPTERS } from '../../content/chapters';
 import { DAILY_PUZZLES } from '../../content/daily-puzzles';
 import { DATASETS } from '../../content/datasets';
-import { DRILLS, findDrill } from '../../content/drills';
+import { DRILLS, TOPICS, findDrill } from '../../content/drills';
 import { isOneSlipAway } from './syntax-tip';
 
 describe('tool pages', () => {
@@ -23,7 +23,8 @@ describe('tool pages', () => {
     for (const { link } of TOOLS.flatMap((t) => t.learn)) {
       const [, area, id] = link.split('/');
       if (!id) expect(routes.map((r) => r.path)).toContain(area);
-      else if (area === 'practice') expect(findDrill(id), link).not.toBeNull();
+      else if (area === 'practice')
+        expect(findDrill(id) ?? TOPICS.find((t) => t.slug === id) ?? null, link).not.toBeNull();
       else if (area === 'quiz') expect(findQuiz(id), link).not.toBeNull();
       else throw new Error(`Unexpected link ${link}`);
     }

@@ -15,12 +15,9 @@ import { SqlPuzzle } from '../../shared/sql-puzzle';
         <nav puzzleTop aria-label="Breadcrumb" class="text-sm text-ink-500">
           <a routerLink="/practice" class="font-bold hover:text-ink-900">Practice</a>
           <span aria-hidden="true"> / </span>
-          <a
-            routerLink="/practice"
-            [queryParams]="{ topic: f.drill.topic }"
-            class="font-bold hover:text-ink-900"
-            >{{ topicTitle() }}</a
-          >
+          <a [routerLink]="['/practice', topic()?.slug]" class="font-bold hover:text-ink-900">{{
+            topic()?.title
+          }}</a>
           <span aria-hidden="true"> / </span>
           <span>{{ f.drill.difficulty }}</span>
         </nav>
@@ -47,9 +44,7 @@ export class DrillPage {
 
   protected readonly seedSql = DATASETS.market.seedSql;
   protected readonly found = computed(() => findDrill(this.drillId()));
-  protected readonly topicTitle = computed(
-    () => TOPICS.find((t) => t.id === this.found()?.drill.topic)?.title,
-  );
+  protected readonly topic = computed(() => TOPICS.find((t) => t.id === this.found()?.drill.topic));
 
   constructor() {
     const meta = inject(PageMeta);

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { REPO_URL } from '../../core/site-links';
+import { BRAND, COUNTRY, OWNER, REPO_URL } from '../../core/site-links';
 import { TextPage } from '../../shared/text-page';
 
 @Component({
@@ -10,4 +10,7 @@ import { TextPage } from '../../shared/text-page';
 })
 export class Terms {
   protected readonly repoUrl = REPO_URL;
+  protected readonly brand = BRAND;
+  protected readonly owner = OWNER;
+  protected readonly country = COUNTRY;
 }

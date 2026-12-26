@@ -3,6 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { Router, TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
+import { DRILLS, TOPICS } from './content/drills';
 import { SeoTitleStrategy } from './core/seo-title-strategy';
 import { NAV_ITEMS } from './core/nav-items';
 import { SqlEngine } from './core/sql/sql-engine';
@@ -53,6 +54,59 @@ describe('routes', () => {
     const harness = await RouterTestingHarness.create(`/${path}`);
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBeTruthy();
     expect(harness.routeNativeElement?.textContent).not.toContain('Coming soon');
+  });
+
+  it.each(TOPICS)('gives the $title topic its own page', async (topic) => {
+    const harness = await RouterTestingHarness.create(`/practice/${topic.slug}`);
+    expect(TestBed.inject(Title).getTitle()).toBe(`${topic.pageTitle} | SQLGameLab`);
+    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(topic.description);
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `https://sqlgamelab.com/practice/${topic.slug}`,
+    );
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toContain(topic.pageTitle);
+    const drillLinks = new Set(
+      Array.from(page.querySelectorAll('a[href^="/practice/p-"]')).map((a) =>
+        a.getAttribute('href'),
+      ),
+    );
+    expect([...drillLinks].sort()).toEqual(
+      DRILLS.filter((d) => d.topic === topic.id)
+        .map((d) => `/practice/${d.id}`)
+        .sort(),
+    );
+  });
+
+  it('keeps topic slugs unique and apart from drill ids', () => {
+    const slugs = TOPICS.map((t) => t.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) {
+      expect(DRILLS.map((d) => d.id)).not.toContain(slug);
+    }
+  });
+
+  it('links every topic page from the practice page', async () => {
+    const harness = await RouterTestingHarness.create('/practice');
+    const hrefs = Array.from(harness.routeNativeElement!.querySelectorAll('a')).map((a) =>
+      a.getAttribute('href'),
+    );
+    for (const topic of TOPICS) {
+      expect(hrefs).toContain(`/practice/${topic.slug}`);
+    }
+  });
+
+  it('gives each section its own link-preview image', async () => {
+    await TestBed.inject(Router).navigateByUrl('/practice/joins');
+    expect(TestBed.inject(Meta).getTag('property="og:image"')?.content).toBe(
+      'https://sqlgamelab.com/share/practice.png',
+    );
+    expect(TestBed.inject(Meta).getTag('property="og:url"')?.content).toBe(
+      'https://sqlgamelab.com/practice/joins',
+    );
+    await TestBed.inject(Router).navigateByUrl('/about');
+    expect(TestBed.inject(Meta).getTag('property="og:image"')?.content).toBe(
+      'https://sqlgamelab.com/share/default.png',
+    );
   });
 
   it('falls back to the not-found page', async () => {

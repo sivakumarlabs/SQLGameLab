@@ -1,15 +1,6 @@
-import type { Drill, Topic } from '../core/practice/drill';
+import type { Drill } from '../core/practice/drill';
 
-export const TOPICS: readonly Topic[] = [
-  { id: 'filter', title: 'Pick and filter', keywords: 'SELECT, WHERE, IN, BETWEEN' },
-  { id: 'sort', title: 'Sort and limit', keywords: 'ORDER BY, LIMIT, OFFSET' },
-  { id: 'aggregate', title: 'Count and sum', keywords: 'COUNT, SUM, AVG, FILTER' },
-  { id: 'group', title: 'Group rows', keywords: 'GROUP BY, HAVING' },
-  { id: 'join', title: 'Join tables', keywords: 'JOIN, LEFT JOIN, self join' },
-  { id: 'subquery', title: 'Queries in queries', keywords: 'IN, EXISTS, WITH' },
-  { id: 'values', title: 'Text, dates and CASE', keywords: 'CASE, COALESCE, date_trunc' },
-  { id: 'window', title: 'Window functions', keywords: 'OVER, RANK, LAG' },
-];
+export { TOPICS } from './topics';
 
 export const DRILLS: readonly Drill[] = [
   // Pick and filter

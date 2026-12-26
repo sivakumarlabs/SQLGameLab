@@ -1,17 +1,22 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CHAPTER_1 } from '../../content/chapter-1';
+import { CHAPTERS, STORY_LEVELS } from '../../content/chapters';
+import { Chapter } from '../../core/levels/level';
 import { Progress } from '../../core/levels/progress';
 
+/** The whole story: one Continue button, then every chapter with its levels. */
 @Component({
   selector: 'app-chapter-map',
   imports: [RouterLink],
   template: `
     <section class="graph-paper border-b border-ink-100">
       <div class="mx-auto max-w-3xl px-4 py-12">
-        <p class="font-bold text-ink-500">Chapter 1</p>
-        <h1 class="mt-1 text-4xl font-extrabold sm:text-5xl">{{ chapter.title }}</h1>
-        <p class="mt-4 text-lg leading-relaxed text-ink-700">{{ chapter.intro }}</p>
+        <p class="font-bold text-ink-500">A SQL mystery in {{ chapters.length }} chapters</p>
+        <h1 class="mt-1 text-4xl font-extrabold sm:text-5xl">The Dark Lighthouse</h1>
+        <p class="mt-4 text-lg leading-relaxed text-ink-700">
+          The great lens of the Port Lumen lighthouse has vanished. Solve the case one query at a
+          time, on real PostgreSQL in your browser. Each level adds a clue and one new SQL idea.
+        </p>
         <div class="mt-6 flex flex-wrap items-center gap-4">
           <a
             [routerLink]="['/play', next().id]"
@@ -22,7 +27,7 @@ import { Progress } from '../../core/levels/progress';
                 ? 'Start the case'
                 : solved() === total
                   ? 'Replay from level 1'
-                  : 'Continue'
+                  : 'Continue: ' + next().title
             }}
           </a>
           <p class="text-ink-700" aria-live="polite">
@@ -38,61 +43,88 @@ import { Progress } from '../../core/levels/progress';
       </div>
     </section>
 
-    <section class="mx-auto max-w-3xl px-4 py-10" aria-labelledby="levels-heading">
-      <h2 id="levels-heading" class="sr-only">Levels</h2>
-      <ol class="divide-y divide-ink-100 border-y border-ink-100">
-        @for (level of chapter.levels; track level.id; let i = $index) {
-          @let done = isSolved(level.id);
-          <li>
-            <a
-              [routerLink]="['/play', level.id]"
-              class="group flex items-center gap-4 py-4 hover:bg-white"
-              [attr.aria-label]="'Level ' + (i + 1) + ': ' + level.title + (done ? ', solved' : '')"
-            >
-              <span
-                class="grid h-10 w-10 shrink-0 place-items-center rounded-lg font-display text-lg font-extrabold"
-                [class]="
-                  done
-                    ? 'bg-highlight text-ink-900'
-                    : level.id === next().id
-                      ? 'bg-cobalt text-white'
-                      : 'bg-ink-50 text-ink-500'
+    @for (chapter of chapters; track chapter.id; let c = $index) {
+      <section
+        class="mx-auto max-w-3xl px-4 pt-10"
+        [attr.aria-labelledby]="'chapter-' + chapter.id"
+      >
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+          <p class="font-bold text-ink-500">Chapter {{ c + 1 }}</p>
+          <p class="text-sm text-ink-500">
+            {{ solvedIn(chapter) }} of {{ chapter.levels.length }} solved
+          </p>
+        </div>
+        <h2 [id]="'chapter-' + chapter.id" class="mt-1 text-3xl font-extrabold">
+          {{ chapter.title }}
+        </h2>
+        <p class="mt-3 leading-relaxed text-ink-700">{{ chapter.intro }}</p>
+        <ol class="mt-5 divide-y divide-ink-100 border-y border-ink-100">
+          @for (level of chapter.levels; track level.id; let i = $index) {
+            @let done = isSolved(level.id);
+            <li>
+              <a
+                [routerLink]="['/play', level.id]"
+                class="group flex items-center gap-4 py-4 hover:bg-white"
+                [attr.aria-label]="
+                  'Chapter ' +
+                  (c + 1) +
+                  ', level ' +
+                  (i + 1) +
+                  ': ' +
+                  level.title +
+                  (done ? ', solved' : '')
                 "
               >
-                {{ done ? '✓' : i + 1 }}
-              </span>
-              <span class="min-w-0 flex-1">
                 <span
-                  class="block font-display text-lg font-bold text-ink-900 group-hover:text-cobalt"
+                  class="grid h-10 w-10 shrink-0 place-items-center rounded-lg font-display text-lg font-extrabold"
+                  [class]="
+                    done
+                      ? 'bg-highlight text-ink-900'
+                      : level.id === next().id
+                        ? 'bg-cobalt text-white'
+                        : 'bg-ink-50 text-ink-500'
+                  "
                 >
-                  {{ level.title }}
+                  {{ done ? '✓' : i + 1 }}
                 </span>
-                <span class="block truncate text-sm text-ink-500">{{ level.task }}</span>
-              </span>
-              <code
-                class="hidden shrink-0 rounded bg-ink-50 px-2 py-0.5 text-sm text-ink-700 sm:block"
-                >{{ level.concept }}</code
-              >
-            </a>
-          </li>
-        }
-      </ol>
-      <p class="mt-6 text-sm text-ink-500">
-        Chapter 2, where tables meet with JOIN, is being written.
-      </p>
-    </section>
+                <span class="min-w-0 flex-1">
+                  <span
+                    class="block font-display text-lg font-bold text-ink-900 group-hover:text-cobalt"
+                  >
+                    {{ level.title }}
+                  </span>
+                  <span class="block truncate text-sm text-ink-500">{{ level.task }}</span>
+                </span>
+                <code
+                  class="hidden shrink-0 rounded bg-ink-50 px-2 py-0.5 text-sm text-ink-700 sm:block"
+                  >{{ level.concept }}</code
+                >
+              </a>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+    <p class="mx-auto max-w-3xl px-4 pb-12 pt-6 text-sm text-ink-500">
+      Chapter 3, where the lens is followed with GROUP BY, is being written.
+    </p>
   `,
 })
 export class ChapterMap {
   private readonly progress = inject(Progress);
-  protected readonly chapter = CHAPTER_1;
-  protected readonly total = CHAPTER_1.levels.length;
+  protected readonly chapters = CHAPTERS;
+  protected readonly total = STORY_LEVELS.length;
   protected readonly solved = computed(
-    () => this.chapter.levels.filter((l) => this.progress.isSolved(l.id)).length,
+    () => STORY_LEVELS.filter((l) => this.progress.isSolved(l.id)).length,
   );
+  /** The first unsolved level of the story, so Continue skips what is done. */
   protected readonly next = computed(
-    () => this.chapter.levels.find((l) => !this.progress.isSolved(l.id)) ?? this.chapter.levels[0]!,
+    () => STORY_LEVELS.find((l) => !this.progress.isSolved(l.id)) ?? STORY_LEVELS[0]!,
   );
+
+  protected solvedIn(chapter: Chapter): number {
+    return chapter.levels.filter((l) => this.progress.isSolved(l.id)).length;
+  }
 
   protected isSolved(id: string): boolean {
     return this.progress.isSolved(id);
