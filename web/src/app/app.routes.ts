@@ -26,7 +26,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/play/chapter-map').then((m) => m.ChapterMap),
     data: {
       description:
-        'Learn SELECT, WHERE, JOIN, GROUP BY, subqueries and window functions by solving a harbor mystery on real PostgreSQL in your browser.',
+        'Learn SELECT, WHERE, JOIN, GROUP BY, subqueries, window functions and more by solving a harbor mystery on real PostgreSQL in your browser.',
     },
   },
   {
