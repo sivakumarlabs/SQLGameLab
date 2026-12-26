@@ -1,7 +1,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { checkAnswer } from '../core/levels/check-answer';
 import { pgliteParsers, resetDatabase, runQuery } from '../core/sql/run-sql';
-import { CHAPTERS } from './chapter-1';
+import { CHAPTERS } from './chapters';
 
 /** Runs every level's solution on real PostgreSQL to prove the content is solvable. */
 describe('chapter content', () => {
@@ -34,6 +34,40 @@ describe('chapter content', () => {
       });
     }
   }
+
+  it('has level ids that are unique across the whole story', () => {
+    const ids = CHAPTERS.flatMap((c) => c.levels.map((l) => l.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('keeps the ships and harbor log the same in every chapter', async () => {
+    const snapshot = async (seed: string) => {
+      await resetDatabase(db, seed);
+      const ships = await runQuery(db, 'SELECT * FROM ships ORDER BY id;');
+      const log = await runQuery(db, 'SELECT * FROM harbor_log ORDER BY id;');
+      return JSON.stringify([ships.ok && ships.result.rows, log.ok && log.result.rows]);
+    };
+    const first = await snapshot(CHAPTERS[0]!.seedSql);
+    for (const chapter of CHAPTERS.slice(1)) {
+      expect(await snapshot(chapter.seedSql)).toBe(first);
+    }
+  });
+
+  it('chapter 2 clues point to the story the takeaways tell', async () => {
+    const chapter = CHAPTERS.find((c) => c.id === 'c2')!;
+    await resetDatabase(db, chapter.seedSql);
+    const rows = async (id: string) => {
+      const level = chapter.levels.find((l) => l.id === id)!;
+      const outcome = await runQuery(db, level.solutionSql);
+      return outcome.ok ? outcome.result.rows.map((r) => r.map(String).join(' | ')) : [];
+    };
+    expect(await rows('c2-05')).toEqual(['Grey Gull', 'Copper Kettle']);
+    expect((await rows('c2-07')).filter((r) => r.includes('23:40'))).toHaveLength(2);
+    expect(await rows('c2-08')).toContainEqual(
+      expect.stringMatching(/^Seagull's Wake \| lamp oil \| 140 \| Wynn Calder/),
+    );
+    expect(await rows('c2-10')).toEqual(['Nell Garrow']);
+  });
 
   it('level 1 starter query already solves level 1', async () => {
     const chapter = CHAPTERS[0]!;

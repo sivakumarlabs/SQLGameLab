@@ -1,6 +1,36 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  Component,
+  InjectionToken,
+  Signal,
+  WritableSignal,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { PlaygroundStore } from '../../core/playground/playground-store';
-import { SchemaModel, TableDef, findColumn, findTable } from '../../core/playground/schema-model';
+import {
+  ColumnDef,
+  SchemaModel,
+  TableDef,
+  findColumn,
+  findTable,
+} from '../../core/playground/schema-model';
+
+/** What the diagram draws and moves. The playground passes its store; other pages their own. */
+export interface DiagramSource {
+  readonly model: Signal<SchemaModel>;
+  readonly selectedTableId: WritableSignal<string | null>;
+  /** Moves a card while it is dragged. */
+  moveTableLive(tableId: string, x: number, y: number): void;
+  /** Called once a drag ends, with the model from before it. */
+  commitMove(before: SchemaModel): void;
+  updateTable(tableId: string, patch: { x: number; y: number }): void;
+  /** The type to show for a column; the column's own type when left out. */
+  typeLabel?(column: ColumnDef): string;
+}
+
+/** Provide this to draw something other than the playground design. */
+export const DIAGRAM_SOURCE = new InjectionToken<DiagramSource>('DiagramSource');
 
 export const CARD_W = 236;
 const HEADER = 42;
@@ -95,7 +125,7 @@ interface Edge {
                   [class.font-bold]="c.primaryKey"
                   >{{ c.name }}</span
                 >
-                <span class="shrink-0 text-ink-400">{{ c.type }}</span>
+                <span class="shrink-0 text-ink-400">{{ store.typeLabel?.(c) ?? c.type }}</span>
               </li>
             }
           </ul>
@@ -104,14 +134,17 @@ interface Edge {
 
       @if (store.model().tables.length === 0) {
         <div class="absolute inset-0 grid place-items-center p-8 text-center text-ink-500">
-          <p>Add a table or pick a template to start designing.</p>
+          <p>{{ emptyText() }}</p>
         </div>
       }
     </div>
   `,
 })
 export class ErCanvas {
-  protected readonly store = inject(PlaygroundStore);
+  protected readonly store: DiagramSource =
+    inject(DIAGRAM_SOURCE, { optional: true }) ?? inject(PlaygroundStore);
+  /** Shown when there are no tables. */
+  readonly emptyText = input('Add a table or pick a template to start designing.');
   protected readonly cardW = CARD_W;
   protected readonly header = HEADER;
   protected readonly row = ROW;

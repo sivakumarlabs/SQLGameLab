@@ -343,9 +343,87 @@ export const POSTGRESQL_EDITOR: Tool = {
   ],
 };
 
+export const SQL_TO_ER_DIAGRAM: Tool = {
+  slug: 'sql-to-er-diagram',
+  name: 'SQL to ER diagram',
+  blurb: 'Paste CREATE TABLE statements and see the tables and relationships as a diagram.',
+  intro:
+    'Paste your CREATE TABLE statements and get an entity-relationship diagram with keys and relationships. It draws as you type, in your browser.',
+  title: 'SQL to ER diagram: draw a diagram from CREATE TABLE',
+  description:
+    'Turn PostgreSQL CREATE TABLE statements into an ER diagram online. See primary keys, foreign keys and relationships, drag tables into place, and download SVG or PNG. Free, nothing is uploaded.',
+  howTo: [
+    'Paste the CREATE TABLE statements of your database, for example the output of pg_dump --schema-only.',
+    'Drag the tables into place. Foreign keys are drawn in crow’s-foot notation: a fork marks the "many" side.',
+    'Download the diagram as SVG or PNG, or open it in the schema playground to change it and run queries.',
+  ],
+  questions: [
+    {
+      q: 'Which SQL does it read?',
+      a: 'PostgreSQL. It uses PostgreSQL 18’s own parser, so CREATE TABLE, inline REFERENCES, table constraints and ALTER TABLE ... ADD FOREIGN KEY all work. Other statements, such as CREATE INDEX, are skipped. MySQL backticks or SQL Server brackets are not valid PostgreSQL and show as a syntax error.',
+    },
+    {
+      q: 'Is my schema uploaded anywhere?',
+      a: 'No. The SQL is read and drawn inside your browser, so it never reaches a server.',
+    },
+    {
+      q: 'What changes when I open it in the playground?',
+      a: 'The playground offers a short list of column types, so each type becomes the closest one: smallint becomes integer, decimal becomes numeric(10,2), arrays become jsonb, and so on. It replaces the design you had in the playground, which you can get back with Undo.',
+    },
+    {
+      q: 'Why is a relationship missing?',
+      a: 'A foreign key is only drawn when both tables are created in the SQL you pasted. The notes under the editor list every foreign key that points to a table that is not there.',
+    },
+  ],
+  learn: [
+    { link: '/practice/joins', text: 'Practise joins across related tables' },
+    { link: '/playground', text: 'Design tables on a diagram' },
+  ],
+};
+
+export const EXPLAIN_VIEWER: Tool = {
+  slug: 'explain-plan-viewer',
+  name: 'EXPLAIN plan viewer',
+  blurb: 'Paste PostgreSQL EXPLAIN output and see where the time goes, step by step.',
+  intro:
+    'Paste the output of EXPLAIN or EXPLAIN ANALYZE and see the plan as a tree, with the slow steps marked and plain-language notes on what to fix.',
+  title: 'EXPLAIN plan viewer: read PostgreSQL query plans online',
+  description:
+    'Visualise PostgreSQL EXPLAIN and EXPLAIN ANALYZE output online. See the time each step takes, spot slow scans, sorts on disk and bad row estimates, with plain-language tips. Free, nothing is uploaded.',
+  howTo: [
+    'In psql or your database tool, run EXPLAIN (ANALYZE, BUFFERS) followed by your query. EXPLAIN alone works too, but shows estimates only.',
+    'Paste the whole output into the box, in text or JSON format. The psql header and row count can stay.',
+    'Start with the marked step: it is where most of the time goes. Open any step to see what it does and its details.',
+  ],
+  questions: [
+    {
+      q: 'Is it safe to run EXPLAIN ANALYZE?',
+      a: 'EXPLAIN ANALYZE really runs the query, so an UPDATE or DELETE changes data. Wrap it in BEGIN and ROLLBACK to undo it. Plain EXPLAIN only plans the query and runs nothing.',
+    },
+    {
+      q: 'How is the time of each step worked out?',
+      a: 'PostgreSQL reports the time of each step including the steps below it, per loop. The viewer multiplies by the number of loops and takes away the time of the steps below, so each step shows only its own share.',
+    },
+    {
+      q: 'Is my plan uploaded anywhere?',
+      a: 'No. The plan is read inside your browser, so table names and conditions in it never reach a server.',
+    },
+    {
+      q: 'Which PostgreSQL versions does it read?',
+      a: 'Text and JSON output from current versions, back to the "Total runtime" line of version 9.3 and older. Plans from other databases, such as MySQL, are written differently and cannot be read.',
+    },
+  ],
+  learn: [
+    { link: '/practice/joins', text: 'Practise joins, the steps most plans are built around' },
+    { link: '/practice/window-functions', text: 'Practise window functions' },
+  ],
+};
+
 export const TOOLS: readonly Tool[] = [
   QUERY_FILES,
   POSTGRESQL_EDITOR,
+  SQL_TO_ER_DIAGRAM,
+  EXPLAIN_VIEWER,
   SQL_FORMATTER,
   SQL_SYNTAX_CHECKER,
   CSV_TO_SQL,

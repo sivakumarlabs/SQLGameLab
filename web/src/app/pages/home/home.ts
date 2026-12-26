@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CHAPTER_1 } from '../../content/chapter-1';
+import { STORY_LEVELS } from '../../content/chapters';
 import { Progress } from '../../core/levels/progress';
 import { NAV_ITEMS } from '../../core/nav-items';
 import { TryIt } from './try-it';
@@ -14,11 +14,11 @@ export class Home {
   private readonly progress = inject(Progress);
 
   protected readonly items = NAV_ITEMS;
-  protected readonly chapter = CHAPTER_1;
   protected readonly started = computed(() =>
-    this.chapter.levels.some((l) => this.progress.isSolved(l.id)),
+    STORY_LEVELS.some((l) => this.progress.isSolved(l.id)),
   );
+  /** The first unsolved level of the story, in any chapter. */
   protected readonly nextLevel = computed(
-    () => this.chapter.levels.find((l) => !this.progress.isSolved(l.id)) ?? this.chapter.levels[0]!,
+    () => STORY_LEVELS.find((l) => !this.progress.isSolved(l.id)) ?? STORY_LEVELS[0]!,
   );
 }

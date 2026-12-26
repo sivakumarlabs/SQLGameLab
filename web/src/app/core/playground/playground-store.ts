@@ -173,7 +173,7 @@ export class PlaygroundStore {
 
   /** A link that opens this exact schema in anyone's browser. Nothing is uploaded. */
   shareUrl(base: string): string {
-    return base + SHARE_PREFIX + encode(this.model());
+    return base + schemaShareHash(this.model());
   }
 
   /** Loads a schema from a share link hash. Returns true when one was found. */
@@ -223,6 +223,11 @@ function freeSpot(model: SchemaModel): { x: number; y: number } {
     }
   }
   return { x: 40, y: 40 };
+}
+
+/** The address hash (#schema=...) that opens this schema in the playground. */
+export function schemaShareHash(model: SchemaModel): string {
+  return SHARE_PREFIX + encode(model);
 }
 
 function encode(model: SchemaModel): string {

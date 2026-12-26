@@ -3,7 +3,7 @@
 **Learn SQL by playing.** Story games, practice drills, quizzes and a schema playground on real
 PostgreSQL, running entirely in your browser. Free, open source, no sign-up.
 
-> Status: early development. Chapter 1 of the story (10 levels), 40 practice drills, 4
+> Status: early development. Chapters 1 and 2 of the story (20 levels), 40 practice drills, 4
 > quizzes, the daily puzzle and the schema playground are ready. See the [roadmap](#roadmap).
 
 ## Why SQLGameLab
@@ -81,7 +81,7 @@ Hosting setup and the release steps are in [docs/hosting.md](docs/hosting.md).
 1. App shell, CI and tooling (done)
 2. SQL engine: PGlite in a Web Worker, SQL editor, results grid (done)
 3. Level engine: answer checker with row diff, hints, local progress (done)
-4. Story chapter 1: 10 levels done; chapter 2 (JOINs) next
+4. Story chapters 1 (SELECT to NULL) and 2 (JOINs): 20 levels done; chapter 3 (GROUP BY) next
 5. Schema playground: table editor, ER canvas, relationships, live DDL, query your schema, share links (done)
 6. Practice drills, quizzes and daily challenge (done)
 7. Visual execution, free static deploy

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { TOOLS } from './content/tools';
 import { NAV_ITEMS } from './core/nav-items';
 import { REPO_URL, SITE_PAGES } from './core/site-links';
 
@@ -30,11 +31,27 @@ describe('App', () => {
     );
   });
 
-  it('links every site page from the footer', async () => {
+  it('links every screen, tool and site page from the footer', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('footer a');
     const hrefs = Array.from(links).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual([...SITE_PAGES.map((p) => `/${p.path}`), REPO_URL]);
+    expect(hrefs).toEqual(
+      expect.arrayContaining([
+        ...NAV_ITEMS.map((i) => `/${i.path}`),
+        ...TOOLS.map((t) => `/tools/${t.slug}`),
+        ...SITE_PAGES.map((p) => `/${p.path}`),
+        '/third-party-licenses.txt',
+        REPO_URL,
+      ]),
+    );
+  });
+
+  it('names the owner and brand in the footer', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const text = (fixture.nativeElement as HTMLElement).querySelector('footer')?.textContent;
+    expect(text).toContain('© 2026 Siva Kumar');
+    expect(text).toContain('An EvolveEagle product');
   });
 });

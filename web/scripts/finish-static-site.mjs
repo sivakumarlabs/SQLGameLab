@@ -2,8 +2,9 @@
 // sitemap.xml. Stops the build if a page was saved without the things search engines need.
 import { globSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const site = new URL('../dist/sqlgamelab/browser/', import.meta.url).pathname;
+const site = fileURLToPath(new URL('../dist/sqlgamelab/browser/', import.meta.url));
 
 renameSync(join(site, 'not-found/index.html'), join(site, '404.html'));
 rmSync(join(site, 'not-found'), { recursive: true });

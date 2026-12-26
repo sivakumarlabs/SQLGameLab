@@ -27,5 +27,6 @@ export class SeoTitleStrategy extends TitleStrategy {
     );
     const path = snapshot.url.split(/[?#]/)[0]!;
     this.pageMeta.setCanonical(route.data['noindex'] === true ? null : path);
+    this.pageMeta.setShare(path);
   }
 }
