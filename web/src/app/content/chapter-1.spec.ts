@@ -99,6 +99,35 @@ describe('chapter content', () => {
     expect(await rows('c4-10')).toEqual(['Mirela Voss']);
   });
 
+  it('chapter 5 clues point to the story the takeaways tell', async () => {
+    const chapter = CHAPTERS.find((c) => c.id === 'c5')!;
+    await resetDatabase(db, chapter.seedSql);
+    const rows = async (id: string) => {
+      const level = chapter.levels.find((l) => l.id === id)!;
+      const outcome = await runQuery(db, level.solutionSql);
+      return outcome.ok ? outcome.result.rows.map((r) => r.map(String).join(' | ')) : [];
+    };
+    expect(await rows('c5-04')).toContain('5 | 5');
+    expect(await rows('c5-08')).toContain('2026-03-20 | 31 | 27');
+    expect(await rows('c5-09')).toContain('Mirela Voss | 3 | 3');
+    expect(await rows('c5-10')).toEqual(['2026-03-20 | Mirela Voss | lamp oil']);
+  });
+
+  it('no starter query already solves its level', async () => {
+    for (const chapter of CHAPTERS) {
+      await resetDatabase(db, chapter.seedSql);
+      for (const level of chapter.levels.slice(chapter === CHAPTERS[0] ? 1 : 0)) {
+        const actual = await runQuery(db, level.starterSql);
+        const expected = await runQuery(db, level.solutionSql);
+        const solved =
+          actual.ok &&
+          expected.ok &&
+          checkAnswer(actual.result, expected.result, level.ordered).correct;
+        expect(solved, level.id).toBe(false);
+      }
+    }
+  });
+
   it('level 1 starter query already solves level 1', async () => {
     const chapter = CHAPTERS[0]!;
     const level = chapter.levels[0]!;
