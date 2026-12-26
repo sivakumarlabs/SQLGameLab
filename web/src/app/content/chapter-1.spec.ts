@@ -136,6 +136,37 @@ describe('chapter content', () => {
     expect(bundle).toContain('Exhibit 1: great lens | Fennmouth | 24 March 2026 | heavy');
   });
 
+  it('chapter 7 changes the records the way the takeaways say', async () => {
+    const chapter = CHAPTERS.find((c) => c.id === 'c7')!;
+    await resetDatabase(db, chapter.seedSql);
+    const rows = async (id: string) => {
+      const level = chapter.levels.find((l) => l.id === id)!;
+      const outcome = await runQuery(db, level.solutionSql);
+      return outcome.ok ? outcome.result.rows.map((r) => r.map(String).join(' | ')) : [];
+    };
+    expect(await rows('c7-03')).toEqual(['Nell Garrow', 'Bram Tully', 'Wynn Calder']);
+    expect(await rows('c7-05')).toContain('logbook | 5');
+    expect(await rows('c7-08')).toEqual(['lamp mechanism | repaired', 'storm shutters | new']);
+    expect(await rows('c7-09')).toContain('lamp room | 4');
+    expect(await rows('c7-10')).toEqual(['storm lantern', 'paraffin lamp']);
+    // Changes are rolled back, so the next run starts from the seed again.
+    expect(await rows('c7-07')).toHaveLength(3);
+    expect(await rows('c7-07')).toHaveLength(3);
+  });
+
+  it('every solution gives the same result when run twice', async () => {
+    for (const chapter of CHAPTERS) {
+      await resetDatabase(db, chapter.seedSql);
+      for (const level of chapter.levels) {
+        const first = await runQuery(db, level.solutionSql);
+        const second = await runQuery(db, level.solutionSql);
+        expect(first.ok && second.ok && first.result.rows, level.id).toEqual(
+          second.ok && second.result.rows,
+        );
+      }
+    }
+  });
+
   it('no starter query already solves its level', async () => {
     for (const chapter of CHAPTERS) {
       await resetDatabase(db, chapter.seedSql);
