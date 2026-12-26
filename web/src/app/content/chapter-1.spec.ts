@@ -113,6 +113,29 @@ describe('chapter content', () => {
     expect(await rows('c5-10')).toEqual(['2026-03-20 | Mirela Voss | lamp oil']);
   });
 
+  it('chapter 6 cleans the exhibits the way the takeaways say', async () => {
+    const chapter = CHAPTERS.find((c) => c.id === 'c6')!;
+    await resetDatabase(db, chapter.seedSql);
+    const rows = async (id: string) => {
+      const level = chapter.levels.find((l) => l.id === id)!;
+      const outcome = await runQuery(db, level.solutionSql);
+      return outcome.ok ? outcome.result.rows.map((r) => r.map(String).join(' | ')) : [];
+    };
+    expect((await rows('c6-02')).sort()).toEqual([
+      'Esterhal Quay | 1',
+      'Fennmouth | 7',
+      'Norvane Sound | 1',
+      'Port Lumen | 4',
+    ]);
+    expect(await rows('c6-06')).toContain('lamp oil sample | 2');
+    expect(await rows('c6-08')).toHaveLength(4);
+    const bundle = await rows('c6-10');
+    expect(bundle[0]).toBe(
+      'Exhibit 8: bank draft to Nell Garrow | Fennmouth | 10 March 2026 | document',
+    );
+    expect(bundle).toContain('Exhibit 1: great lens | Fennmouth | 24 March 2026 | heavy');
+  });
+
   it('no starter query already solves its level', async () => {
     for (const chapter of CHAPTERS) {
       await resetDatabase(db, chapter.seedSql);
