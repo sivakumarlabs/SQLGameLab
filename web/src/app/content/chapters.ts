@@ -3,9 +3,10 @@ import { CHAPTER_1 } from './chapter-1';
 import { CHAPTER_2 } from './chapter-2';
 import { CHAPTER_3 } from './chapter-3';
 import { CHAPTER_4 } from './chapter-4';
+import { CHAPTER_5 } from './chapter-5';
 
 /** The story, in order. Add a new chapter here and to chapter-1.spec.ts runs it automatically. */
-export const CHAPTERS: readonly Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4];
+export const CHAPTERS: readonly Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4, CHAPTER_5];
 
 /** Every level of the story, in playing order. */
 export const STORY_LEVELS: readonly Level[] = CHAPTERS.flatMap((c) => c.levels);
