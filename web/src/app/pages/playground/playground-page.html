@@ -1,0 +1,223 @@
+<div class="flex min-h-[calc(100vh-61px)] flex-col">
+  <!-- Toolbar -->
+  <div class="border-b border-ink-100 bg-white">
+    <div class="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+      <h1 class="mr-2 text-2xl font-extrabold">Schema playground</h1>
+      <button
+        type="button"
+        class="btn bg-ink-900 py-2 text-white hover:bg-ink-800"
+        (click)="store.addTable(); tab.set('design')"
+      >
+        Add table
+      </button>
+      <label class="sr-only" for="template">Start from a template</label>
+      <select
+        id="template"
+        class="w-full max-w-60 rounded-lg border-2 border-ink-200 bg-white px-3 py-2 font-bold text-ink-700 sm:w-auto"
+        (change)="pickTemplate($any($event.target).value); $any($event.target).value = ''"
+      >
+        <option value="">Start from a template…</option>
+        @for (t of templates; track t.id) {
+          <option [value]="t.id">{{ t.name }}: {{ t.description }}</option>
+        }
+      </select>
+      <button
+        type="button"
+        class="btn py-2 text-ink-700 hover:bg-ink-50"
+        [disabled]="!store.canUndo()"
+        (click)="store.undo()"
+      >
+        Undo
+      </button>
+      <span class="flex-1"></span>
+      <button type="button" class="btn py-2 text-ink-700 hover:bg-ink-50" (click)="shareLink()">
+        Copy share link
+      </button>
+      <button type="button" class="btn py-2 text-ink-700 hover:bg-ink-50" (click)="download()">
+        Download .sql
+      </button>
+    </div>
+  </div>
+
+  @if (notice(); as n) {
+    <p
+      class="fixed bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-lg bg-ink-900 px-4 py-2.5 text-white shadow-lg"
+      role="status"
+    >
+      {{ n }}
+    </p>
+  }
+
+  <div class="mx-auto grid w-full max-w-[1400px] flex-1 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <!-- Canvas -->
+    <div
+      class="graph-paper h-[60vh] overflow-auto border-ink-100 lg:h-auto lg:border-r"
+      tabindex="-1"
+      aria-label="Diagram of your tables"
+    >
+      <app-er-canvas />
+    </div>
+
+    <!-- Side panel -->
+    <div class="flex min-w-0 flex-col bg-paper">
+      <div
+        role="tablist"
+        aria-label="Playground panels"
+        class="flex border-b border-ink-100 bg-white px-2"
+      >
+        <button
+          role="tab"
+          type="button"
+          class="border-b-4 px-4 py-3 font-bold"
+          [attr.aria-selected]="tab() === 'design'"
+          [class]="
+            tab() === 'design'
+              ? 'border-highlight text-ink-900'
+              : 'border-transparent text-ink-500 hover:text-ink-900'
+          "
+          (click)="tab.set('design')"
+        >
+          Design
+        </button>
+        <button
+          role="tab"
+          type="button"
+          class="border-b-4 px-4 py-3 font-bold"
+          [attr.aria-selected]="tab() === 'sql'"
+          [class]="
+            tab() === 'sql'
+              ? 'border-highlight text-ink-900'
+              : 'border-transparent text-ink-500 hover:text-ink-900'
+          "
+          (click)="tab.set('sql')"
+        >
+          SQL
+        </button>
+        <button
+          role="tab"
+          type="button"
+          class="border-b-4 px-4 py-3 font-bold"
+          [attr.aria-selected]="tab() === 'query'"
+          [class]="
+            tab() === 'query'
+              ? 'border-highlight text-ink-900'
+              : 'border-transparent text-ink-500 hover:text-ink-900'
+          "
+          (click)="openQuery()"
+        >
+          Query
+        </button>
+      </div>
+
+      <div class="min-w-0 flex-1 space-y-5 overflow-y-auto overflow-x-hidden p-4" role="tabpanel">
+        @if (store.problems().length) {
+          <div class="rounded-lg border-l-4 border-redpen bg-white p-3 text-sm" role="alert">
+            <p class="font-bold">Fix before running:</p>
+            <ul class="mt-1 list-disc space-y-0.5 pl-5">
+              @for (p of store.problems(); track p) {
+                <li>{{ p }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        @switch (tab()) {
+          @case ('design') {
+            @if (store.selectedTable(); as t) {
+              <section aria-labelledby="edit-heading">
+                <div class="flex items-baseline justify-between">
+                  <h2 id="edit-heading" class="text-xl font-extrabold">Edit table</h2>
+                  <button
+                    type="button"
+                    class="text-sm font-bold text-cobalt hover:underline"
+                    (click)="store.selectedTableId.set(null)"
+                  >
+                    Done
+                  </button>
+                </div>
+                <div class="mt-3"><app-table-editor [table]="t" /></div>
+              </section>
+            } @else {
+              <p class="text-ink-700">
+                Click a table to edit it. Drag its header to move it, or focus it and use the arrow
+                keys.
+              </p>
+            }
+            <section aria-labelledby="connect-heading">
+              <h2 id="connect-heading" class="text-xl font-extrabold">Connect tables</h2>
+              <div class="mt-3"><app-connect-form /></div>
+            </section>
+          }
+          @case ('sql') {
+            <section aria-labelledby="sql-heading" class="space-y-3">
+              <div class="flex items-baseline justify-between">
+                <h2 id="sql-heading" class="text-xl font-extrabold">Generated SQL</h2>
+                <button
+                  type="button"
+                  class="text-sm font-bold text-cobalt hover:underline"
+                  (click)="copy(store.ddl(), 'SQL copied.')"
+                >
+                  Copy
+                </button>
+              </div>
+              <p class="text-sm text-ink-700">
+                This is the PostgreSQL that creates your design. It updates as you edit.
+              </p>
+              <div class="overflow-hidden rounded-xl bg-ink-950">
+                <app-sql-editor label="Generated SQL" [value]="store.ddl()" [readOnly]="true" />
+              </div>
+              <label class="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  [checked]="store.includeSampleData()"
+                  (change)="store.includeSampleData.set($any($event.target).checked)"
+                />
+                Fill tables with sample rows when running queries
+              </label>
+            </section>
+          }
+          @case ('query') {
+            <section aria-labelledby="query-heading" class="space-y-3">
+              <div class="flex items-baseline justify-between">
+                <h2 id="query-heading" class="text-xl font-extrabold">Query your schema</h2>
+                <button
+                  type="button"
+                  class="text-sm font-bold text-cobalt hover:underline"
+                  (click)="resetData()"
+                >
+                  Reset data
+                </button>
+              </div>
+              <p class="text-sm text-ink-700">
+                Your tables exist in PostgreSQL now{{
+                  store.includeSampleData() ? ', with sample rows' : ''
+                }}. Inserts and updates are kept until you change the design or reset.
+              </p>
+              <div class="overflow-hidden rounded-xl bg-ink-950">
+                <div class="flex items-center justify-end px-3 py-2">
+                  <button
+                    type="button"
+                    class="btn bg-highlight py-1.5 text-ink-950 hover:bg-[#ffd633]"
+                    [disabled]="running()"
+                    (click)="run()"
+                  >
+                    {{ running() ? 'Running' : 'Run query' }}
+                  </button>
+                </div>
+                <app-sql-editor
+                  label="Query your schema"
+                  [value]="query()"
+                  [schema]="schemaMap()"
+                  [error]="error()"
+                  (valueChange)="query.set($event)"
+                  (run)="run()"
+                />
+              </div>
+              <app-run-output [results]="results()" [error]="error()" />
+            </section>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>

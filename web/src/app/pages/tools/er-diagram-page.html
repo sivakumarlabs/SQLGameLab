@@ -1,0 +1,122 @@
+<app-tool-page [tool]="tool">
+  <div class="grid gap-8">
+    <section aria-labelledby="sql-heading">
+      <div class="flex min-h-11 items-center justify-between gap-3">
+        <h2 id="sql-heading" class="text-xl font-extrabold">Your CREATE TABLE statements</h2>
+        <button type="button" class="font-bold text-cobalt hover:underline" (click)="sql.set('')">
+          Clear
+        </button>
+      </div>
+      <div class="mt-2 max-h-[22rem] overflow-auto rounded-xl bg-ink-950">
+        <app-sql-editor
+          class="block"
+          label="CREATE TABLE statements"
+          hint="Paste your PostgreSQL schema here"
+          [value]="sql()"
+          [error]="error()"
+          (valueChange)="sql.set($event)"
+        />
+      </div>
+
+      <div class="mt-4" aria-live="polite">
+        @if (loadFailed() || reading()?.kind === 'crashed') {
+          <p class="rounded-lg border-l-4 border-redpen bg-white p-4">
+            The PostgreSQL parser could not start. Check your connection and reload the page.
+          </p>
+        } @else if (reading(); as r) {
+          @switch (r.kind) {
+            @case ('invalid') {
+              @if (r.kind === 'invalid') {
+                <div class="rounded-lg border-l-4 border-redpen bg-white p-4">
+                  <p>
+                    <strong>Line {{ r.outcome.line }}, column {{ r.outcome.column }}:</strong>
+                    {{ r.outcome.error.message }}
+                  </p>
+                  @if (r.outcome.tip) {
+                    <p class="mt-1 text-ink-700">{{ r.outcome.tip }}</p>
+                  }
+                  @if (parsed()) {
+                    <p class="mt-1 text-ink-500">
+                      The diagram shows the last version without errors.
+                    </p>
+                  }
+                </div>
+              }
+            }
+            @case ('empty') {
+              <p class="p-4 text-ink-500">Paste CREATE TABLE statements to draw them.</p>
+            }
+            @case ('ok') {
+              @if (r.kind === 'ok') {
+                <div class="rounded-lg border-l-4 border-moss bg-white p-4">
+                  <p>
+                    <strong>{{ summary() }}.</strong>
+                    @if (r.parsed.skipped) {
+                      {{
+                        r.parsed.skipped === 1
+                          ? '1 other statement was skipped.'
+                          : r.parsed.skipped + ' other statements were skipped.'
+                      }}
+                    }
+                  </p>
+                  @if (r.parsed.notes.length) {
+                    <ul class="mt-2 list-disc space-y-1 pl-5 text-ink-700">
+                      @for (note of r.parsed.notes; track $index) {
+                        <li>{{ note }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            }
+          }
+        } @else {
+          <p class="p-4 text-ink-500">Loading the PostgreSQL parser…</p>
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="diagram-heading">
+      <div class="flex min-h-11 flex-wrap items-center justify-between gap-x-5 gap-y-2">
+        <h2 id="diagram-heading" class="text-xl font-extrabold">ER diagram</h2>
+        @if (model().tables.length) {
+          <div class="flex flex-wrap gap-x-5 gap-y-1">
+            <button
+              type="button"
+              class="font-bold text-cobalt hover:underline"
+              (click)="downloadSvg()"
+            >
+              Download SVG
+            </button>
+            <button
+              type="button"
+              class="font-bold text-cobalt hover:underline"
+              (click)="downloadPng()"
+            >
+              Download PNG
+            </button>
+            <a [href]="playgroundLink()" class="font-bold text-cobalt hover:underline"
+              >Open in the playground</a
+            >
+          </div>
+        }
+      </div>
+      <div
+        class="graph-paper mt-2 h-[36rem] overflow-auto rounded-xl border-2 border-ink-100"
+        tabindex="0"
+        role="region"
+        aria-label="ER diagram. Select a table and use the arrow keys to move it."
+      >
+        <app-er-canvas emptyText="The diagram appears here." />
+      </div>
+      @if (downloadFailed()) {
+        <p class="mt-2 text-redpen">The PNG could not be made in this browser. Try the SVG.</p>
+      }
+      <p class="mt-2 text-sm text-ink-500">
+        Drag a table, or select it and use the arrow keys, to move it. A fork marks the "many" side
+        of a relationship. Opening in the playground replaces your design there; Undo brings it
+        back.
+      </p>
+    </section>
+  </div>
+</app-tool-page>

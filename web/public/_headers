@@ -1,0 +1,11 @@
+# Response headers for Cloudflare static hosting. See docs/hosting.md.
+# Cache-Control is left at Cloudflare's default (revalidate every time).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Keep the test site out of search results.
+https://staging.sqlgamelab.com/*
+  X-Robots-Tag: noindex

@@ -1,0 +1,170 @@
+<app-tool-page [tool]="tool">
+  <app-file-drop
+    label="Open CSV, Excel or JSON files"
+    [detail]="
+      tables().length
+        ? 'Add more files to join them.'
+        : 'or drop them here. They stay on your device.'
+    "
+    [accept]="accept"
+    [multiple]="true"
+    [compact]="tables().length > 0"
+    (opened)="add($event)"
+  />
+  <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+    <label class="flex items-center gap-2 font-bold text-ink-700">
+      <input
+        type="checkbox"
+        class="h-5 w-5 accent-cobalt"
+        [checked]="hasHeader()"
+        (change)="setHeader($any($event.target).checked)"
+      />
+      The first row has column names
+    </label>
+    @if (!tables().length && !loading()) {
+      <button type="button" class="font-bold text-cobalt hover:underline" (click)="openSample()">
+        Try it with sample files
+      </button>
+    }
+    <p class="text-ink-700" role="status">{{ loading() }}</p>
+  </div>
+  @for (problem of problems(); track $index) {
+    <p class="mt-3 rounded-lg border-l-4 border-redpen bg-white p-4" role="alert">{{ problem }}</p>
+  }
+
+  @if (tables().length) {
+    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div class="min-w-0">
+        @if (starters().length) {
+          <section aria-labelledby="starters-heading">
+            <h2 id="starters-heading" class="text-xl font-extrabold">Start with a question</h2>
+            <ul class="mb-5 mt-2 flex flex-wrap gap-2">
+              @for (q of starters(); track q.label) {
+                <li>
+                  <button
+                    type="button"
+                    class="rounded-full border-2 border-ink-200 bg-white px-3 py-1 text-left hover:border-cobalt"
+                    [disabled]="running()"
+                    (click)="ask(q.sql)"
+                  >
+                    {{ q.label }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+        <div class="overflow-hidden rounded-xl bg-ink-950">
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <h2 class="font-mono text-sm text-ink-200">Your SQL</h2>
+            <div class="flex gap-2">
+              @if (running()) {
+                <button
+                  type="button"
+                  class="btn bg-white py-2 text-ink-950 hover:bg-ink-100"
+                  (click)="stop()"
+                >
+                  Stop
+                </button>
+              }
+              <button
+                type="button"
+                class="btn bg-highlight py-2 text-ink-950 hover:bg-[#ffd633]"
+                [disabled]="running()"
+                (click)="run()"
+              >
+                {{ running() ? 'Running' : 'Run' }}
+                <kbd class="hidden rounded bg-ink-950/10 px-1.5 font-mono text-xs sm:inline"
+                  >Ctrl ↵</kbd
+                >
+              </button>
+            </div>
+          </div>
+          <app-sql-editor
+            label="SQL editor"
+            [value]="sql()"
+            [schema]="schemaMap()"
+            [error]="error()"
+            (valueChange)="sql.set($event)"
+            (run)="run()"
+          />
+        </div>
+        @if (lastRows(); as result) {
+          <app-download-rows class="mt-4 block" [result]="result" />
+        }
+        <app-run-output class="mt-4 block" [results]="shown()" [error]="error()" />
+      </div>
+
+      <aside class="min-w-0" aria-labelledby="tables-heading">
+        <h2 id="tables-heading" class="text-xl font-extrabold">Your tables</h2>
+        <ul class="mt-2 space-y-3">
+          @for (t of tables(); track t.name) {
+            <li class="rounded-xl border border-ink-100 bg-white">
+              <div class="px-4 pt-3">
+                <h3 class="font-mono font-semibold [overflow-wrap:anywhere]">{{ t.name }}</h3>
+                <p class="text-sm text-ink-700">
+                  {{ t.rowCount | number }} {{ t.rowCount === 1 ? 'row' : 'rows' }},
+                  {{ t.columns.length }} {{ t.columns.length === 1 ? 'column' : 'columns' }}
+                </p>
+                @if (t.warning) {
+                  <p class="mt-1 text-sm text-ink-700">{{ t.warning }}</p>
+                }
+                <p class="mt-1 flex gap-5">
+                  <button
+                    type="button"
+                    class="font-bold text-cobalt hover:underline"
+                    [attr.aria-label]="'Show rows of ' + t.name"
+                    [disabled]="running()"
+                    (click)="show(t)"
+                  >
+                    Show rows
+                  </button>
+                  <button
+                    type="button"
+                    class="font-bold text-cobalt hover:underline"
+                    [attr.aria-label]="'Remove ' + t.name"
+                    [disabled]="running() || !!loading()"
+                    (click)="remove(t)"
+                  >
+                    Remove
+                  </button>
+                </p>
+              </div>
+              <details class="mt-2 border-t border-ink-100" [open]="$first">
+                <summary class="cursor-pointer px-4 py-2 text-sm font-bold">Columns</summary>
+                <ul class="max-h-96 overflow-y-auto px-4 pb-3">
+                  @for (c of t.columns; track c.name) {
+                    <li class="border-t border-ink-100 py-2 text-sm">
+                      <div class="flex items-baseline justify-between gap-3">
+                        <button
+                          type="button"
+                          class="min-w-0 rounded px-1 text-left font-mono [overflow-wrap:anywhere] hover:bg-highlight"
+                          [attr.aria-label]="'Insert ' + c.name"
+                          (click)="editor()?.insert(c.sql)"
+                        >
+                          {{ c.name }}
+                        </button>
+                        <span class="shrink-0 text-ink-500">{{ kindLabels[c.kind] }}</span>
+                      </div>
+                      <p class="px-1 text-ink-500 [overflow-wrap:anywhere]">
+                        @if (c.range; as r) {
+                          {{ r[0] === r[1] ? r[0] : r[0] + ' to ' + r[1] }}
+                        } @else {
+                          {{ c.distinct | number }}
+                          {{ c.distinct === 1 ? 'value' : 'different values' }}
+                        }
+                        @if (c.empty) {
+                          <span>, {{ c.empty | number }} empty</span>
+                        }
+                      </p>
+                    </li>
+                  }
+                </ul>
+              </details>
+            </li>
+          }
+        </ul>
+      </aside>
+    </div>
+  }
+</app-tool-page>

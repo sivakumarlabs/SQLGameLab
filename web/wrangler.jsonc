@@ -1,0 +1,26 @@
+// Cloudflare hosting: static files only, so every request is free. See docs/hosting.md.
+// Do not add a "main" script: requests that run code count against a daily limit.
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "sqlgamelab",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/sqlgamelab/browser",
+    // Every page is a saved HTML file. Unknown addresses get 404.html with a real 404 status.
+    "not_found_handling": "404-page",
+    // /practice serves practice/index.html without redirecting to /practice/.
+    "html_handling": "drop-trailing-slash",
+  },
+  // Only the domains below serve the site, not *.workers.dev copies.
+  "workers_dev": false,
+  "preview_urls": false,
+  // No domain at the top level, so a deploy without --env can never replace the live site.
+  "env": {
+    "production": {
+      "routes": [{ "pattern": "sqlgamelab.com", "custom_domain": true }],
+    },
+    "staging": {
+      "routes": [{ "pattern": "staging.sqlgamelab.com", "custom_domain": true }],
+    },
+  },
+}
