@@ -106,7 +106,7 @@ import { Progress } from '../../core/levels/progress';
       </section>
     }
     <p class="mx-auto max-w-3xl px-4 pb-12 pt-6 text-sm text-ink-500">
-      Chapter 3, where the lens is followed with GROUP BY, is being written.
+      Chapter 4 is being written.
     </p>
   `,
 })
