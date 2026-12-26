@@ -84,6 +84,21 @@ describe('chapter content', () => {
     expect(await rows('c3-10')).toEqual(["Corvin Ashe | Fennmouth | Seagull's Wake"]);
   });
 
+  it('chapter 4 clues point to the story the takeaways tell', async () => {
+    const chapter = CHAPTERS.find((c) => c.id === 'c4')!;
+    await resetDatabase(db, chapter.seedSql);
+    const rows = async (id: string) => {
+      const level = chapter.levels.find((l) => l.id === id)!;
+      const outcome = await runQuery(db, level.solutionSql);
+      return outcome.ok ? outcome.result.rows.map((r) => r.map(String).join(' | ')) : [];
+    };
+    expect(await rows('c4-01')).toContain('Corvin Ashe');
+    expect(await rows('c4-02')).toEqual(['Mirela Voss']);
+    expect(await rows('c4-04')).toHaveLength(4);
+    expect((await rows('c4-08')).sort()).toEqual(['Nell Garrow', 'Otto Grieve', 'Wynn Calder']);
+    expect(await rows('c4-10')).toEqual(['Mirela Voss']);
+  });
+
   it('level 1 starter query already solves level 1', async () => {
     const chapter = CHAPTERS[0]!;
     const level = chapter.levels[0]!;
