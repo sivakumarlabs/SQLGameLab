@@ -5,6 +5,7 @@ import { CHAPTER_3 } from './chapter-3';
 import { CHAPTER_4 } from './chapter-4';
 import { CHAPTER_5 } from './chapter-5';
 import { CHAPTER_6 } from './chapter-6';
+import { CHAPTER_7 } from './chapter-7';
 
 /** The story, in order. Add a new chapter here and to chapter-1.spec.ts runs it automatically. */
 export const CHAPTERS: readonly Chapter[] = [
@@ -14,6 +15,7 @@ export const CHAPTERS: readonly Chapter[] = [
   CHAPTER_4,
   CHAPTER_5,
   CHAPTER_6,
+  CHAPTER_7,
 ];
 
 /** Every level of the story, in playing order. */
